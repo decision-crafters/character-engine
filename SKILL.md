@@ -1,11 +1,19 @@
 ---
 name: character-engine
-description: Render the included Three.js fighters, prepare transparent PNG cutouts, check artwork before rendering, build and review OpenBone rigs, render individual poses and animated sprite sequences, and export AnimSpec packs or playable fighting game characters.
+description: Create an original fighter from a brief or reference image, guide the first guard drawing, render the included Three.js fighters, prepare transparent PNG cutouts, check artwork before rendering, build and review OpenBone rigs, render individual poses and animated sprite sequences, and export AnimSpec packs or playable fighting game characters.
 ---
 
 # Character Engine
 
 Use a checkout with Node.js 24 and run commands from its root. Read README.md for file formats and tool requirements. Use only trusted local artwork and scripts.
+
+## Start a new fighter
+
+When the user asks to create a fighter from an idea or illustration, start with the [fighter image prompt](docs/artwork/fighter-prompt.txt). Add their character description and adapt the stance to their fighting style. Pass any supplied artwork to the image system as a reference. For an external system, give the user the complete prompt to paste. If the user only wants advice or a prompt, stop there.
+
+Review one full-body guard before planning motion. Preserve a usable drawing. Check the silhouette at game size, the line under both feet, the face and the space between hands and torso. A straight lead arm and a dropped rear hand may work as a strike or casting pose. Keep that image for the move and use a bent lead elbow and a raised rear hand for a conventional guard. Follow the user's chosen stance and review checkpoints.
+
+Treat a generated PNG as a pose reference even if it has transparency. Check the actual alpha channel before cutting parts. Plan separate layers for moving cloth, hair and other accessories. Follow the PNG steps below to supply the hidden joint overlap, part files and placement data. A prompt alone cannot supply the rig.
 
 ## Before rendering, identify the artwork
 

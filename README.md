@@ -2,6 +2,8 @@
 
 Create an editable OpenBone rig from layered PNG artwork, check a motion against its key poses, and render transparent frames with Three.js. [Open the interactive move lab](https://decision-crafters.github.io/character-engine/#lab). The first example builds Renzo’s lead jab from 24 layers. The same sequence feeds an AnimSpec sprite sheet and an optional Three-Fighter export.
 
+**Creating a fighter?** Copy the [fighter image prompt](docs/artwork/fighter-prompt.txt) into your image tool. Add a character description or attach a reference. Review one guard pose, then prepare the separate parts below.
+
 **Starting with a PNG?** [See the illustrated preparation guide](https://decision-crafters.github.io/character-engine/#artwork) or [download Renzo’s 24 transparent layers and manifest](https://raw.githubusercontent.com/decision-crafters/character-engine/main/docs/artwork/renzo-starter.zip). Each part that moves independently needs its own layer.
 
 [![Sol and Tide meet in a rooftop fight at sunset](docs/rooftop.jpg)](https://raw.githubusercontent.com/decision-crafters/character-engine/main/docs/rooftop.mp4)

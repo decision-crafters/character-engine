@@ -2,6 +2,10 @@
 
 Open `guard.png` for the assembled reference. Open `layers/head.png` to see one separate part with a transparent background. The guard is a preview and stays out of the layer list.
 
+## Need a guard drawing?
+
+Paste the included `fighter-prompt.txt` into your image tool and add a character description or attach a reference. Check that both hands and feet are easy to see and the stance looks ready to move. Save the result as a reference. Even a transparent full-body PNG still needs to be separated into parts for independent movement.
+
 ## Make your own set
 
 1. Keep a full-body guard as your reference. Draw each part that needs independent motion on its own layer. For a punch, separate the upper arm, forearm and fist. Extend the shapes behind each other so bends reveal no holes.

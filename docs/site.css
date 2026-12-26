@@ -860,3 +860,18 @@ footer {
     flex-direction: column;
   }
 }
+
+#fighter-prompt [hidden] {
+  display: none;
+}
+#fighter-prompt textarea {
+  width: 100%;
+  padding: 16px;
+  border: 2px solid var(--ink);
+  font: inherit;
+  color: var(--ink);
+  resize: vertical;
+}
+#fighter-prompt .buttons {
+  margin-bottom: 0;
+}
