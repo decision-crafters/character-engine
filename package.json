@@ -22,6 +22,7 @@
     "fight:video": "node examples/renzo/fight/video.mjs && node examples/renzo/fight/verify.mjs",
     "ikemen:pack": "node examples/renzo/ikemen/footwork.mjs && node examples/renzo/ikemen/export.mjs",
     "ikemen": "npm run combo:frames && node examples/renzo/fight/reactions.mjs && npm run ikemen:pack",
+    "artwork:starter": "node src/cli.ts rig examples/renzo/character.json --out out/png-rig && node src/cli.ts render out/png-rig/guard.obone --frame 0 --scale 2 --out out/png-guard && python3 examples/renzo/starter.py",
     "ikemen:publish-assets": "node examples/renzo/ikemen/site.mjs && python3 examples/renzo/ikemen/package.py"
   },
   "dependencies": {

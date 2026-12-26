@@ -17,7 +17,8 @@
     <header class="wrap">
       <a class="brand" href="./"><img src="mark.svg" alt="" width="43" height="38" />Character Engine</a>
       <nav aria-label="Main">
-        <a href="#lab">Move lab</a><a href="#matches">Matches</a><a href="#start">Get started</a>
+        <a href="#artwork">PNG guide</a><a href="#lab">Move lab</a><a href="#matches">Matches</a
+        ><a href="#start">Get started</a>
       </nav>
       <a class="github" href="https://github.com/decision-crafters/character-engine"
         ><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -53,6 +54,7 @@
               >
               <a class="play" href="#matches"><span>▶︎</span>Watch match</a>
             </div>
+            <a class="guide-link" href="#artwork">Making your own fighter? <u>See the PNG guide ↓</u></a>
           </div>
           <div class="stage">
             <div class="disc"></div>
@@ -129,6 +131,112 @@
           </div>
         </div>
       </section>
+      <section id="artwork" class="wrap block">
+        <div class="tag"><i></i>Before you render</div>
+        <h2>Prepare your PNGs</h2>
+        <p class="art-lead">
+          Export <strong>one transparent PNG per moving part</strong> and list the files in
+          <code>character.json</code>. Keep the full-body drawing as your reference. A flattened fighter
+          moves as one piece.
+        </p>
+        <div class="parts">
+          <div>
+            <h3>Separate layers</h3>
+            <p>Select a cutout to see where it fits. The checkerboard shows transparent space.</p>
+            <div class="pieces" role="group" aria-label="Example PNG layers">
+              <button data-part="head" aria-pressed="true">
+                <img src="artwork/head.png" alt="Head without hair" /><code>head.png</code>
+              </button>
+              <button data-part="wrapRight" aria-pressed="false">
+                <img src="artwork/wrapRight.png" alt="Wrapped right forearm" /><code>wrapRight.png</code>
+              </button>
+              <button data-part="fistRight" aria-pressed="false">
+                <img src="artwork/fistRight.png" alt="Right fist" /><code>fistRight.png</code>
+              </button>
+              <button data-part="bootRight" aria-pressed="false">
+                <img src="artwork/bootRight.png" alt="Right boot" /><code>bootRight.png</code>
+              </button>
+            </div>
+          </div>
+          <div>
+            <h3>Assembled guard</h3>
+            <p>Renzo uses 24 layers on a 402 × 392 artboard. Choose the parts your character needs.</p>
+            <div class="board">
+              <img
+                width="804"
+                height="784"
+                src="artwork/guard.png"
+                alt="The 24 layers combined into Renzo’s standing guard"
+              />
+              <div class="crop" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+        <div class="measure" aria-live="polite"></div>
+        <div class="tips">
+          <div>
+            <h3>01 &nbsp; Separate</h3>
+            <p>
+              Start with one full-body pose. Split each punching arm into an upper arm, forearm and fist.
+              Give moving hair and clothing their own layers.
+            </p>
+          </div>
+          <div>
+            <h3>02 &nbsp; Overlap</h3>
+            <p>
+              Draw behind the joints so bending an elbow leaves no gaps. Keep the background, floor
+              shadow, labels and effects out of each PNG.
+            </p>
+          </div>
+          <div>
+            <h3>03 &nbsp; Position</h3>
+            <p>
+              Export at one scale. Record each crop’s upper-left corner on the original canvas. List the
+              layers from back to front in the manifest.
+            </p>
+          </div>
+        </div>
+        <div class="buttons">
+          <a class="btn" href="artwork/renzo-starter.zip" download>Download PNG starter ↓</a>
+          <a
+            class="manifest"
+            href="https://github.com/decision-crafters/character-engine/blob/main/examples/renzo/character.json"
+            >View character.json ↗</a
+          >
+        </div>
+        <details>
+          <summary>How do I render my first pose?</summary>
+          <p>
+            Install Node.js 24 and Chrome or Chromium, clone the
+            <a href="https://github.com/decision-crafters/character-engine">repository</a> and extract
+            the starter ZIP in its root. Run these commands there.
+          </p>
+          <pre>
+npm ci
+npm run engine -- rig renzo-starter/character.json --out out/my-rig
+npm run engine -- render out/my-rig/guard.obone --frame 0 --scale 2 --out out/guard</pre
+          >
+          <p>
+            Compare <code>out/guard/0000.png</code> with the included <code>guard.png</code>. Review
+            <code>out/my-rig/rig.json</code> for warnings. Check the edges, feet and layer order before
+            animating.
+          </p>
+        </details>
+        <details>
+          <summary>How do I place my layers?</summary>
+          <p>
+            Use density 1 if your coordinates are already in source pixels. For high-resolution art,
+            divide the original canvas size, crop size and position by the same density. Renzo’s 1608 ×
+            1568 source uses density 4. His head starts at pixel (768, 296), so it goes at (192, 74) on
+            the artboard. The renderer’s <code>--scale</code> sets the output resolution separately.
+          </p>
+          <pre>{ "id": "head", "name": "head", "file": "layers/head.png", "x": 192, "y": 74 }</pre>
+          <p>
+            This is one entry in the <code>layers</code> array. Use unique IDs and descriptive names,
+            including left and right. Keep your files inside the character directory.
+          </p>
+        </details>
+      </section>
       <section id="matches" class="wrap block">
         <h2>Matches</h2>
         <div class="videos">
@@ -164,7 +272,7 @@
           </p>
         </details>
         <details>
-          <summary>Build a fighter from source</summary>
+          <summary>Rebuild the Renzo fighters from source</summary>
           <p>
             Clone the <a href="https://github.com/decision-crafters/character-engine">repository</a> and
             install Node.js 24 and Chrome or Chromium. Run these commands in the project root.

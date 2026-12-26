@@ -1,22 +1,50 @@
 ---
 name: character-engine
-description: Build and review OpenBone rigs from separated PNG layers, render individual poses and animated sprite sequences, and export AnimSpec packs or playable fighting game characters.
+description: Prepare transparent PNG cutouts, check artwork before rendering, build and review OpenBone rigs, render individual poses and animated sprite sequences, and export AnimSpec packs or playable fighting game characters.
 ---
 
 # Character Engine
 
 Use a checkout with Node.js 24 and run commands from its root. Read README.md for file formats and tool requirements. Use only trusted local artwork and scripts.
 
-1. Inspect the original art and any approved poses. For a new character prepare a character.json and separate transparent PNGs in its own folder. Preserve the original artwork. Report missing layers explicitly.
-2. Run npm ci and npm test. Run the rig command on the manifest, examine the reported warnings and check which layers follow the head, torso, hands and feet. Correct parent rules in the manifest.
-3. Render one guard or requested pose. Use the approved image beside it at the same scale, including a game-size view when appropriate. If the user wants review after each render, stop and wait for feedback.
-4. For motion, use an authored OpenBone clip. The Renzo example demonstrates contact deformation, timing and motion checks. Check foot placement, joint continuity, silhouette and loop boundaries. For a new character supply a compatible clip before attempting a full sequence.
-5. Export the requested formats. Keep generated media in out/. Use the standalone MUGEN exporter for playable builds. Use trusted input for the optional Three-Fighter importer. Distinguish package validation from an in-game test.
+## Before rendering, identify the artwork
+
+Show the [PNG guide](https://decision-crafters.github.io/character-engine/#artwork) or the local [cutouts](examples/renzo/layers/) alongside the [assembled guard](docs/artwork/guard.png). Explain which input the user has and what it can do before starting a long render.
+
+| Input | Next step |
+| --- | --- |
+| One illustration, a character sheet, or a transparent full-body PNG | Keep it as the pose reference. A single layer moves as one piece. For independent motion, obtain or prepare separate parts in an image editor. The importer cannot recover hidden artwork. |
+| Separate PNGs plus placement data | Prepare or check `character.json`, then run `rig`. |
+| Existing trusted, script-free `.obone` with embedded PNGs | Review the setup pose or selected clip directly with `render`. |
+| A Three-Fighter `frames.json` and rendered frames | Use the playable import instructions below. These are already rendered poses. |
+
+### Prepare the PNGs
+
+1. Start with one full-body guard in a consistent view, with both feet and the entire silhouette inside the artboard. Keep the approved composite separately for comparison. Leave room for hair, cloth and the planned reach of attacks.
+2. Export **one independently moving part per transparent PNG**. A punching arm usually needs upper arm, forearm and fist. Split left and right sides. Separate the head, torso, legs, feet and any moving accessories as needed. Eyes or clothing can stay attached when they move with their parent. Renzo uses 24 layers. Choose a count that fits the intended motion.
+3. Draw a little of each part behind its neighbor at shoulders, elbows, wrists, hips and knees. Flex the joint to look for openings. Inspect on light and dark backgrounds. Leave unused pixels transparent and keep backdrops, ground shadows, labels, guides, other poses and effects out of the files. Preserve the original artwork.
+4. Use one export scale for every part. Crop to each part and retain the crop's top-left position on the original canvas. Preserve any transparent margin in the coordinates. Save actual `.png` files under the manifest directory. No indexed palette is needed at this stage.
+
+### Check the manifest and one pose
+
+Use [Renzo's manifest](examples/renzo/character.json) as a working example. Supply a character name and positive integer `width`, `height` and `density`. List layers **back to front**. Give each a unique `id` starting with a letter and using letters, digits, underscores or hyphens, a unique descriptive `name`, a relative `file` and numeric `x`, `y`. Optional `parents` maps child IDs to parent IDs.
+
+Measure from the artboard's top left, positive right and down. Divide source pixel coordinates and sizes by `density` once. Renzo's 1608 × 1568 source at density 4 gives a 402 × 392 artboard. His head crop is 360 × 300 pixels starting at (768, 296), so `head.png` occupies 90 × 75 units at (192, 74). At density 1 the source pixels and artboard units match. Render `--scale` controls output resolution separately.
+
+From the project root with Node.js 24 and Chromium, run the example below or substitute the user's manifest. Run `npm ci` on a fresh checkout and `npm test` when changing the pipeline.
+
+```sh
+npm run engine -- rig examples/renzo/character.json --out out/my-rig
+npm run engine -- render out/my-rig/guard.obone --frame 0 --out out/guard
+```
+
+- Inspect `out/my-rig/rig.json` for warnings and check inferred attachments. Explain missing layers, alignment errors or unsuitable source art specifically. Correct placements and parent rules before continuing.
+- Compare `out/guard/0000.png` with the approved pose at the same size. Check transparency, complete edges, feet, joint overlap and draw order. For requested reviews, pause here for feedback. A correct guard establishes the setup pose. Independent motion needs a compatible authored clip.
+- Check motion at contact and recovery for joint continuity, planted feet, silhouette and loop seams before rendering a full sequence. Keep generated work in `out/`. Distinguish package validation from an in-game test.
 
 ## Reviewing the rooftop round
 
 Run `npm run combo` for the solo sequence or `npm run fight` for the full mirror match. Use `npm run fight:video` after a full build to revise the choreography without repeating the WebGL captures. Review both guard and hit frames, the clearance of the low shot, the projectile clash, the knockout landing and the winner pose. Check the encoded duration against the output clock in `out/fight/timeline.json`. Test the playable fighters separately. Use `npm run ikemen`, or `npm run ikemen:pack` when both pose banks exist. Run the private-display match check documented in README.md and inspect the actual round before reporting gameplay results. Keep the trace probes out of published packs.
-
 
 ## Reviewing a playable character
 

@@ -51,7 +51,9 @@ test('an unrelated two-part drawing can use the same importer', async (t) => {
       }),
     );
   await save();
-  const { doc } = await rig(file);
+  const { doc, report } = await rig(file);
+  assert(report.warnings.some((w) => w.includes('block.png is fully opaque')));
+  assert(!report.warnings.some((w) => w.includes('One layer')));
   assert.equal(doc.skeleton.slots.length, 2);
   layers[1].id = 'head';
   await save();
@@ -147,4 +149,26 @@ test('AnimSpec accepts the sheet, duration and digest, and rejects wrong bytes',
   assert(valid.valid && valid.spec?.layers[0].frames === 3);
   assert(checkAssets(spec, { test: bytes }).ok);
   assert(!checkAssets(spec, { test: Buffer.from('wrong') }).ok);
+});
+
+test('a single transparent cutout stays usable with a motion warning', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'one-part-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const img = createCanvas(24, 24);
+  img.getContext('2d').fillRect(2, 2, 20, 20);
+  await writeFile(join(dir, 'torso.png'), img.toBuffer('image/png'));
+  const file = join(dir, 'character.json');
+  await writeFile(
+    file,
+    JSON.stringify({
+      name: 'Solo',
+      width: 48,
+      height: 48,
+      density: 1,
+      layers: [{ id: 'torso', name: 'torso', x: 12, y: 12, file: 'torso.png' }],
+    }),
+  );
+  const { report } = await rig(file);
+  assert(report.warnings.some((w) => w.includes('One layer')));
+  assert(!report.warnings.some((w) => w.includes('fully opaque')));
 });

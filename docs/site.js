@@ -120,3 +120,48 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) pause();
 });
 load('sol');
+
+// Positions on the 402 × 392 artboard, measured from the top left.
+const positions = {
+  head: [192, 74],
+  wrapRight: [177, 141],
+  fistRight: [215, 125],
+  bootRight: [10, 307],
+};
+const board = $('.board');
+function showPart(button) {
+  const img = button.querySelector('img');
+  if (!img.naturalWidth) return;
+  const [x, y] = positions[button.dataset.part];
+  const w = img.naturalWidth / 4,
+    h = img.naturalHeight / 4;
+  const scale = Math.min(board.clientWidth / 402, board.clientHeight / 392);
+  Object.assign($('.crop').style, {
+    left: board.clientWidth / 2 + (x - 201) * scale + 'px',
+    top: board.clientHeight / 2 + (y - 196) * scale + 'px',
+    width: w * scale + 'px',
+    height: h * scale + 'px',
+  });
+  $$('[data-part]').forEach((b) => b.setAttribute('aria-pressed', b === button));
+  $('.measure').textContent =
+    button.querySelector('code').textContent +
+    ' · ' +
+    img.naturalWidth +
+    ' × ' +
+    img.naturalHeight +
+    ' px ÷ 4 = ' +
+    w +
+    ' × ' +
+    h +
+    ' units at (' +
+    x +
+    ', ' +
+    y +
+    ')';
+}
+const refreshPart = () => showPart($('[data-part][aria-pressed=true]'));
+for (const b of $$('[data-part]')) {
+  b.onclick = () => showPart(b);
+  b.querySelector('img').addEventListener('load', refreshPart);
+}
+new ResizeObserver(refreshPart).observe(board);

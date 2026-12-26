@@ -629,3 +629,173 @@ footer {
     font-size: 16px;
   }
 }
+
+.guide-link {
+  display: inline-block;
+  margin-top: 20px;
+  font-size: 14px;
+}
+.guide-link u,
+.manifest {
+  text-underline-offset: 4px;
+  text-decoration: underline;
+}
+#artwork .tag {
+  margin-bottom: 15px;
+}
+#artwork h2 {
+  margin-bottom: 18px;
+}
+.art-lead {
+  max-width: 770px;
+  font-size: 18px;
+}
+.parts,
+.tips {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5%;
+}
+.parts > div {
+  display: flex;
+  flex-direction: column;
+}
+.parts p,
+.tips p {
+  margin: 12px 0 20px;
+}
+.pieces,
+.board {
+  margin-top: auto;
+}
+.pieces {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.pieces button {
+  padding: 0;
+  border: 2px solid var(--ink);
+  color: var(--paper);
+  background: var(--ink);
+  min-width: 0;
+}
+.pieces img,
+.board {
+  background: repeating-conic-gradient(#e5e2d9 0 25%, #f6f5f1 0 50%) 0 0/24px 24px;
+}
+.pieces img {
+  display: block;
+  width: 100%;
+  height: clamp(96px, 12vw, 162px);
+  padding: 15px;
+  object-fit: contain;
+}
+.pieces code {
+  display: block;
+  padding: 8px 0;
+  font-size: 14px;
+}
+.pieces button:hover {
+  border-color: #c62b17;
+  color: var(--gold);
+}
+.pieces button[aria-pressed='true'] {
+  color: white;
+  border-color: #c62b17;
+  background: #c62b17;
+}
+.board {
+  width: 100%;
+  position: relative;
+  border: 2px solid var(--ink);
+  height: clamp(292px, calc(24vw + 96px), 420px);
+  display: flex;
+  justify-content: center;
+}
+.board img {
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+.crop {
+  position: absolute;
+  border: 3px solid var(--accent);
+  box-shadow:
+    0 0 0 1px white,
+    0 0 0 100vmax #10162a30;
+  pointer-events: none;
+}
+.board {
+  overflow: hidden;
+}
+.measure {
+  margin: 22px 0 0;
+  padding: 16px 20px;
+  background: var(--ink);
+  color: var(--paper);
+  text-align: center;
+  font: 700 15px/1.6 monospace;
+}
+.tips {
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 22px;
+}
+.tips h3 {
+  font-size: 26px;
+}
+#artwork .buttons {
+  margin: 12px 0 28px;
+  flex-wrap: wrap;
+}
+#artwork pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#matches {
+  border-top: 2px solid var(--ink);
+}
+@media (max-width: 980px) {
+  header nav {
+    gap: 15px;
+  }
+  header nav a {
+    font-size: 14px;
+  }
+}
+@media (max-width: 800px) {
+  .parts,
+  .tips {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .pieces img {
+    height: 102px;
+  }
+  .pieces code {
+    font-size: 13px;
+  }
+  .board {
+    height: min(83vw, 400px);
+  }
+  .measure {
+    font-size: 13px;
+    padding: 13px;
+  }
+  .tips {
+    margin-top: 6px;
+  }
+  .tips p {
+    margin-bottom: 0;
+  }
+  .guide-link {
+    font-size: 13px;
+  }
+  #artwork .buttons {
+    margin-top: 24px;
+  }
+  .art-lead {
+    font-size: 16px;
+  }
+}

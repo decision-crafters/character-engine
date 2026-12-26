@@ -2,6 +2,8 @@
 
 Create an editable OpenBone rig from layered PNG artwork, check a motion against its key poses, and render transparent frames with Three.js. [Open the interactive move lab](https://decision-crafters.github.io/character-engine/#lab). The first example builds Renzo’s lead jab from 24 layers. The same sequence feeds an AnimSpec sprite sheet and an optional Three-Fighter export.
 
+**Starting with a PNG?** [See the illustrated preparation guide](https://decision-crafters.github.io/character-engine/#artwork) or [download Renzo’s 24 transparent layers and manifest](https://raw.githubusercontent.com/decision-crafters/character-engine/main/docs/artwork/renzo-starter.zip). Each part that moves independently needs its own layer.
+
 [![Sol and Tide meet in a rooftop fight at sunset](docs/rooftop.jpg)](https://raw.githubusercontent.com/decision-crafters/character-engine/main/docs/rooftop.mp4)
 
 [Watch the full round](https://raw.githubusercontent.com/decision-crafters/character-engine/main/docs/rooftop.mp4) · [Fight choreography](examples/renzo/fight/round.mjs) · [Render on GitHub](https://github.com/decision-crafters/character-engine/actions/workflows/character.yml)
@@ -33,7 +35,7 @@ The input check copies the game assets and adds a read-only state probe to tempo
 
 ### GitHub Pages
 
-The [site](https://decision-crafters.github.io/character-engine/) serves `docs/` from main. After testing both packs, run `npm run ikemen:publish-assets` with Python 3 to rebuild the ZIP, fighter art and the move lab from the exported AIR and SFF. It only writes local files. Review the changes before committing. Match videos and posters are maintained separately. To preview locally, run `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs`.
+The [Pages workflow](.github/workflows/pages.yml) publishes `docs/` from main to the [site](https://decision-crafters.github.io/character-engine/). After testing both packs, run `npm run ikemen:publish-assets` with Python 3 to rebuild the ZIP, fighter art and the move lab from the exported AIR and SFF. It only writes local files. Review the changes before committing. Regenerate the art guide and starter archive with `npm run artwork:starter` after changing the source layers. Match videos and posters are maintained separately. To preview locally, run `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs`.
 
 ## Try it
 
@@ -99,12 +101,23 @@ Open `out/combo/renzo-combo.mp4` at full speed or `out/combo/renzo-slow.mp4` at 
 
 ## Bring your own artwork
 
-Start with transparent PNG layers at a common pixel density. Copy [the example manifest](examples/renzo/character.json) and replace its layer entries. Each layer needs a unique id, a human-readable name, a relative PNG path, and its top-left x and y in artboard units. Order layers from back to front. A density of 4 means four source pixels per artboard unit. The origin for layer placement is the top left.
+**Keep one full-body pose as a reference.** A transparent PNG containing the entire fighter still moves as one piece. Split the parts that need to bend or swing in your drawing app. Character Engine uses the parts you supply.
+
+| Head | Forearm | Fist | Boot | Assembled reference |
+| --- | --- | --- | --- | --- |
+| <img src="docs/artwork/head.png" alt="Head layer" width="85"> | <img src="docs/artwork/wrapRight.png" alt="Forearm layer" width="85"> | <img src="docs/artwork/fistRight.png" alt="Fist layer" width="85"> | <img src="docs/artwork/bootRight.png" alt="Boot layer" width="85"> | <img src="docs/artwork/guard.png" alt="Renzo in guard" width="160"> |
+
+1. **Separate the parts.** Use one transparent PNG per moving part, such as the upper arm, forearm and fist. Draw past the joints to prevent gaps. Keep the face together unless its features need separate motion. Leave out backgrounds, shadows on the ground, labels, effects and other poses.
+2. **Keep one scale.** Record the upper-left corner of each cropped layer in the original drawing. With density 1, coordinates are pixels. With density 4, divide coordinates and dimensions by four. Renzo’s head starts at pixel (768, 296) and spans 360 × 300 pixels, so it sits at (192, 74) and covers 90 × 75 artboard units. The engine calculates the size from the PNG.
+3. **List layers back to front** in [character.json](examples/renzo/character.json). Each needs a unique ID and name, a local PNG path and numeric `x` and `y`. Positive X goes right and positive Y goes down. Use descriptive left and right names. Renzo uses 24 parts. Your design can use more or fewer.
+4. **Check one pose first.** With [local setup](#try-it) complete, run the commands below from the project root. The `rig` command reads the manifest. The `render` command takes the resulting OpenBone file. To try the [starter ZIP](docs/artwork/renzo-starter.zip), extract it at the repository root and replace `examples/renzo` with `renzo-starter`.
 
 ```sh
 npm run engine -- rig examples/renzo/character.json --out out/my-rig
-npm run engine -- render out/my-rig/guard.obone --out out/guard
+npm run engine -- render out/my-rig/guard.obone --frame 0 --scale 2 --out out/guard
 ```
+
+Compare `out/guard/0000.png` to [the reference guard](docs/artwork/guard.png) at the same size. Look for clipped hair, missing feet, gaps at joints and accidental opaque rectangles. The render scale sets the output resolution independently of the input density.
 
 OpenBone infers joints from names and transparency masks. Inspect `rig.json` and the guard image. Use `parents` to specify which part moves with another, for example `"headband": "head"`. Check the silhouette and attachment order after each edit. Animate the exported rig in OpenBone or bring a prepared clip.
 

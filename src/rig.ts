@@ -70,6 +70,11 @@ export async function rig(file: string) {
   const store = new DocumentStore(
     createDocument(cfg.name, { width, height, originX: width / 2, originY: height / 2 }),
   );
+  const artworkWarnings: string[] = [];
+  if (layers.length === 1)
+    artworkWarnings.push(
+      'One layer moves as one piece. Export separate PNGs for parts that need independent motion.',
+    );
   const masks = new Map<string, PartMask>();
   const names = new Set<string>();
   for (const layer of layers) {
@@ -96,6 +101,10 @@ export async function rig(file: string) {
     const rgba = ctx.getImageData(0, 0, w, h).data;
     const alpha = Uint8Array.from({ length: w * h }, (_, i) => rgba[i * 4 + 3]);
     if (!alpha.some((a) => a > 32)) throw Error('Empty layer ' + id);
+    if (alpha.every((a) => a === 255))
+      artworkWarnings.push(
+        layer.file + ' is fully opaque. Check for a background rectangle around this part.',
+      );
     masks.set(tex, { alpha, width: w, height: h });
     store.apply('addImage', {
       id: tex,
@@ -132,5 +141,13 @@ export async function rig(file: string) {
     });
   });
   if (!(maxDrift < 0.01)) throw Error('Binding changed the setup pose');
-  return { doc: store.doc, report: { ...stats, maxDrift, parents: cfg.parents ?? {} } };
+  return {
+    doc: store.doc,
+    report: {
+      ...stats,
+      warnings: [...artworkWarnings, ...stats.warnings],
+      maxDrift,
+      parents: cfg.parents ?? {},
+    },
+  };
 }
