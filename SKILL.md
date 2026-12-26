@@ -1,6 +1,6 @@
 ---
 name: character-engine
-description: Prepare transparent PNG cutouts, check artwork before rendering, build and review OpenBone rigs, render individual poses and animated sprite sequences, and export AnimSpec packs or playable fighting game characters.
+description: Render the included Three.js fighters, prepare transparent PNG cutouts, check artwork before rendering, build and review OpenBone rigs, render individual poses and animated sprite sequences, and export AnimSpec packs or playable fighting game characters.
 ---
 
 # Character Engine
@@ -9,14 +9,21 @@ Use a checkout with Node.js 24 and run commands from its root. Read README.md fo
 
 ## Before rendering, identify the artwork
 
-Show the [PNG guide](https://decision-crafters.github.io/character-engine/#artwork) or the local [cutouts](examples/renzo/layers/) alongside the [assembled guard](docs/artwork/guard.png). Explain which input the user has and what it can do before starting a long render.
+For layered artwork, show the [PNG guide](https://decision-crafters.github.io/character-engine/#artwork) or the local [cutouts](examples/renzo/layers/) alongside the [assembled guard](docs/artwork/guard.png). Explain which input the user has and what it can do before starting a long render.
 
 | Input | Next step |
 | --- | --- |
 | One illustration, a character sheet, or a transparent full-body PNG | Keep it as the pose reference. A single layer moves as one piece. For independent motion, obtain or prepare separate parts in an image editor. The importer cannot recover hidden artwork. |
 | Separate PNGs plus placement data | Prepare or check `character.json`, then run `rig`. |
 | Existing trusted, script-free `.obone` with embedded PNGs | Review the setup pose or selected clip directly with `render`. |
+| A bundled 3D fighter with a GLB, character config and bone keyframes | Use the Three.js workflow below. The model supplies the geometry. Skip PNG preparation. |
 | A Three-Fighter `frames.json` and rendered frames | Use the playable import instructions below. These are already rendered poses. |
+
+### Render a Three.js example
+
+Start with the [six editable examples](examples/three/) and [Move Lab](https://decision-crafters.github.io/character-engine/#roster). Choose one of `bennu kaia anvil lotus sable renzo`. The 3D Renzo example is separate from the Sol and Tide PNG rig. Run `npm run three:render -- bennu` with local Chromium. Review `out/three/bennu/frames/0_0.png`, then the attack contact and recovery. Check the feet, ink and silhouette before proceeding to other fighters. Use `npm run three:pack -- bennu` and inspect `out/three/bennu/report.json` for buttons and placeholder IDs.
+
+For the full roster use `npm run three`. Follow the [keyboard and CPU checks](examples/three/#in-engine-checks) for the nine attacks. Call out the 82 idle placeholders per fighter. Rebuild the site assets with `npm run three:publish-assets` only after rendering and packing all six.
 
 ### Prepare the PNGs
 

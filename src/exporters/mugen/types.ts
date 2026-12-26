@@ -20,7 +20,7 @@ export interface Move {
   knockback?: number;
   dash?: number;
   launch?: { tick: number; x: number; y: number; gravity: number };
-  shot?: { tick: number; action: number; speed: number; y: number };
+  shot?: { tick: number; action: number; speed: number; x?: number; y: number };
 }
 export interface Fighter {
   id: string;

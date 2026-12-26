@@ -97,14 +97,25 @@
               ><button data-side="tide" aria-pressed="false">Renzo Tide</button>
             </div>
           </div>
+          <div id="roster" role="group" aria-label="Three.js fighters">
+            <button data-side="bennu" aria-pressed="false">
+              <img src="three/bennu.png" alt="" />Bennu</button
+            ><button data-side="kaia" aria-pressed="false">
+              <img src="three/kaia.png" alt="" />Kaia</button
+            ><button data-side="anvil" aria-pressed="false">
+              <img src="three/anvil.png" alt="" />Anvil</button
+            ><button data-side="lotus" aria-pressed="false">
+              <img src="three/lotus.png" alt="" />Lotus</button
+            ><button data-side="sable" aria-pressed="false">
+              <img src="three/sable.png" alt="" />Sable</button
+            ><button data-side="renzo" aria-pressed="false">
+              <img src="three/renzo.png" alt="" />Renzo 3D
+            </button>
+          </div>
           <div class="lab">
             <div class="console">
               <div class="screen">
-                <canvas
-                  width="620"
-                  height="450"
-                  aria-label="Selected attack pose and collision boxes"
-                ></canvas
+                <canvas width="620" height="450" aria-label="Selected pose and collision boxes"></canvas
                 ><span class="status" role="status">Loading sprites…</span>
               </div>
               <div class="scrub">
@@ -114,7 +125,7 @@
                   min="1"
                   max="15"
                   value="6"
-                  aria-label="Attack frame"
+                  aria-label="Animation frame"
                 /><output></output>
               </div>
             </div>
@@ -124,10 +135,23 @@
               <label><input type="checkbox" checked />Show boxes</label
               ><span class="key red">Attack</span><span class="key blue">Body</span>
               <p class="note">
-                Drag the slider to inspect one pose or press Play for a quarter-speed loop. Projectiles
-                and movement across the stage appear in the match below.
+                Drag the slider to inspect one pose or press Play for a quarter-speed loop. The viewer
+                keeps the fighter in place so you can compare poses.
               </p>
             </div>
+          </div>
+          <div class="pack">
+            <div>
+              <strong>Six Three.js fighters for Ikemen GO</strong>
+              <p class="note">
+                Each example includes idle, walk and one or two attacks. The other 82 common actions
+                reuse the idle pose. <a href="three/matches.mp4">Watch the matches (21s)</a> ·
+                <a href="https://github.com/decision-crafters/character-engine/tree/main/examples/three"
+                  >Setup and editable examples ↗</a
+                >
+              </p>
+            </div>
+            <a class="btn" href="three/three-fighters.zip" download>Download all six ↓</a>
           </div>
         </div>
       </section>

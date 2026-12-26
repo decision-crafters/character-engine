@@ -11,9 +11,18 @@ import time
 
 parser = argparse.ArgumentParser()
 parser.add_argument("game", type=Path)
+parser.add_argument(
+    "--three",
+    nargs=2,
+    choices=["bennu", "kaia", "sable", "anvil", "lotus", "renzo"],
+    metavar=("P1", "P2"),
+)
 args = parser.parse_args()
-out = Path("out/ikemen").resolve()
-tags = ["sol", "tide"]
+out = Path("out/three" if args.three else "out/ikemen").resolve()
+tags = args.three or ["sol", "tide"]
+players = [("tf_" if args.three else "renzo_") + tag for tag in tags]
+if players[0] == players[1]:
+    parser.error("Use two different characters")
 keys = [["a", "s", "d", "z", "x", "c"], ["r", "t", "y", "f", "g", "h"]]
 actions = [200, 210, 220, 1000, 1100, 1200]
 trace = """
@@ -43,11 +52,10 @@ def prepare(dest):
             shutil.copytree(
                 src,
                 dest / name,
-                ignore=shutil.ignore_patterns("renzo_sol", "renzo_tide"),
+                ignore=shutil.ignore_patterns(*players),
             )
     shutil.copy2(args.game / "Ikemen_GO_Linux", dest)
-    for tag in tags:
-        name = "renzo_" + tag
+    for name, tag in zip(players, tags):
         shutil.copytree(out / "chars" / name, dest / "chars" / name)
         with (dest / "chars" / name / (name + ".cns")).open("a") as f:
             f.write(trace.format(tag=tag))
@@ -72,7 +80,7 @@ def run(game, log):
     history = []
 
     def wait(predicate, limit=200):
-        start = current.get("sol", [0])[0]
+        start = current.get(tags[0], [0])[0]
         deadline = time.monotonic() + 18
         while time.monotonic() < deadline and game.poll() is None:
             pos = log.tell()
@@ -88,9 +96,9 @@ def run(game, log):
                 continue
             _, who, *values = line.split()
             current[who] = list(map(int, values))
-            if len(current) < 2 or current["sol"][0] != current["tide"][0]:
+            if len(current) < 2 or current[tags[0]][0] != current[tags[1]][0]:
                 continue
-            a, b = current["sol"], current["tide"]
+            a, b = current[tags[0]], current[tags[1]]
             history.append([a, b])
             if predicate(a, b):
                 return
@@ -101,7 +109,7 @@ def run(game, log):
         )
 
     def advance(n):
-        t = current["sol"][0]
+        t = current[tags[0]][0]
         wait(lambda a, b: a[0] >= t + n)
 
     def tap(k):
@@ -113,7 +121,7 @@ def run(game, log):
         wait(lambda a, b: a[1] == 2 and a[8] and b[8] and a[2] == b[2] == 0, 500)
 
     def move_to(side, distance):
-        short = current["sol"][6] < distance
+        short = current[tags[0]][6] < distance
         k = (["Left", "l"] if short else ["Right", "j"])[side]
         key(k, True)
         wait(lambda a, b: a[6] >= distance if short else a[6] <= distance, 130)
@@ -124,36 +132,55 @@ def run(game, log):
     results = []
     ready()
     advance(15)
-    for button in [3, 4, 0, 1, 2, 5]:
-        for side in [0, 1]:
-            ready()
-            move_to(side, [60, 54, 61, 145, 118, 49][button])
-            before = current[tags[1 - side]][4]
-            start = len(history)
-            k = keys[side][button]
-            key(k, True)
-            try:
-                wait(lambda a, b: (a, b)[side][2] == actions[button], 25)
-            finally:
-                key(k, False)
-            advance(43)
-            ready()
-            events = [pair[side] for pair in history[start:]]
-            damage = before - current[tags[1 - side]][4]
-            result = dict(
-                fighter=tags[side],
-                state=actions[button],
-                damage=damage,
-                launched=min(e[7] for e in events) < 0,
-                projectile=any(e[5] for e in events),
-            )
-            print(result, flush=True)
-            results.append(result)
-            assert any(e[2] == actions[button] for e in events)
-            assert damage > 0
-            assert result["projectile"] == (button == 3)
-            assert result["launched"] == (button == 5)
-            assert current[tags[side]][7] == 0
+    # (side, keyboard index, state, starting distance, projectile, airborne)
+    cases = []
+    if args.three:
+        for side, tag in enumerate(tags):
+            report = json.loads((out / tag / "report.json").read_text())
+            for move in report["moves"]:
+                shot = bool(move.get("shot"))
+                launch = bool(move.get("launch"))
+                button = "xyzabc".index(move["button"])
+                cases.append((side, button, move["id"], 110 if shot else 47, shot, launch))
+    else:
+        for button in [3, 4, 0, 1, 2, 5]:
+            for side in [0, 1]:
+                distance = [60, 54, 61, 145, 118, 49][button]
+                cases.append((side, button, actions[button], distance, button == 3, button == 5))
+
+    for side, button, state, distance, shot, launch in cases:
+        ready()
+        move_to(side, distance)
+        before = current[tags[1 - side]][4]
+        start = len(history)
+        k = keys[side][button]
+        key(k, True)
+        try:
+            wait(lambda a, b: (a, b)[side][2] == state, 25)
+        finally:
+            key(k, False)
+        advance(43)
+        ready()
+        events = [pair[side] for pair in history[start:]]
+        damage = before - current[tags[1 - side]][4]
+        result = dict(
+            fighter=tags[side],
+            state=state,
+            damage=damage,
+            launched=min(e[7] for e in events) < 0,
+            projectile=any(e[5] for e in events),
+        )
+        print(result, flush=True)
+        results.append(result)
+        assert any(e[2] == state for e in events)
+        assert damage > 0
+        assert result["projectile"] == shot
+        assert result["launched"] == launch
+        assert current[tags[side]][7] == 0
+    if args.three:
+        path = out / ("-vs-".join(players) + "-inputs.json")
+        path.write_text(json.dumps(results, indent=2) + "\n")
+        return
     ready()
     move_to(0, 48)
     start = len(history)
@@ -178,16 +205,16 @@ def run(game, log):
             wait(lambda a, b: a[2] == 1000, 25)
         finally:
             key("z", False)
-        life = current["tide"][4]
+        life = current[tags[1]][4]
         wait(lambda a, b: b[4] < life)
         advance(4)
-        if current["tide"][4] == 0:
+        if current[tags[1]][4] == 0:
             break
-    assert current["tide"][4] == 0
-    ko = current["sol"][0]
+    assert current[tags[1]][4] == 0
+    ko = current[tags[0]][0]
     wait(lambda a, b: b[2] == 5150, 250)
     wait(lambda a, b: a[2] == 180, 180)
-    elapsed = current["sol"][0] - ko
+    elapsed = current[tags[0]][0] - ko
     assert elapsed < 300
     print("Victory pose confirmed after knockout", elapsed, flush=True)
     report = dict(attacks=results, cancel=[200, 210, 1100], victoryTicks=elapsed)
@@ -203,9 +230,9 @@ with tempfile.TemporaryDirectory(dir=out) as location:
             [
                 "./Ikemen_GO_Linux",
                 "-p1",
-                "renzo_sol",
+                players[0],
                 "-p2",
-                "renzo_tide",
+                players[1],
                 "-s",
                 "stages/stage0.def",
                 "-rounds",

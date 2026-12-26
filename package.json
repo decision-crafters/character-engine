@@ -23,7 +23,11 @@
     "ikemen:pack": "node examples/renzo/ikemen/footwork.mjs && node examples/renzo/ikemen/export.mjs",
     "ikemen": "npm run combo:frames && node examples/renzo/fight/reactions.mjs && npm run ikemen:pack",
     "artwork:starter": "node src/cli.ts rig examples/renzo/character.json --out out/png-rig && node src/cli.ts render out/png-rig/guard.obone --frame 0 --scale 2 --out out/png-guard && python3 examples/renzo/starter.py",
-    "ikemen:publish-assets": "node examples/renzo/ikemen/site.mjs && python3 examples/renzo/ikemen/package.py"
+    "ikemen:publish-assets": "node examples/renzo/ikemen/site.mjs && python3 examples/renzo/ikemen/package.py",
+    "three:render": "node examples/three/render.mjs",
+    "three:pack": "node examples/three/pack.mjs",
+    "three": "npm run three:render && npm run three:pack",
+    "three:publish-assets": "node examples/three/site.mjs && python3 examples/three/package.py"
   },
   "dependencies": {
     "@napi-rs/canvas": "1.0.11",

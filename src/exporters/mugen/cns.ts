@@ -85,7 +85,7 @@ projhits = 1
 projpriority = 1
 projscale = ${f.scale},${f.scale}
 velocity = ${shot.speed},0
-offset = 69,${shot.y}
+offset = ${shot.x ?? 69},${shot.y}
 `
     : ''
 }attr = S, ${shot ? 'SP' : m.special ? 'SA' : 'NA'}

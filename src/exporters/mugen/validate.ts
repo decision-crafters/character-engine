@@ -98,6 +98,8 @@ export function validate(f: Fighter) {
       assert(
         integer(s.tick, 0, length - 1) &&
           Number.isFinite(s.speed) &&
+          s.speed > 0 &&
+          Number.isFinite(s.x ?? 0) &&
           Number.isFinite(s.y) &&
           f.actions.get(s.action)?.some((c) => c.hit.length),
         'Invalid projectile',

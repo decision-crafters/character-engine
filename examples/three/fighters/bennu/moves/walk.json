@@ -1,0 +1,526 @@
+{
+  "name": "walk",
+  "intent": "Crisp, athletic forward stride with seamless loop, arm counter-swing, and folded wings bobbing.",
+  "group": 20,
+  "loop": true,
+  "interp": "linear",
+  "ticks": 32,
+  "delay": {
+    "lowerarml": 1,
+    "lowerarmr": 1,
+    "wingl_tip": 1,
+    "wingr_tip": 1,
+    "tail_tip": 1
+  },
+  "keys": [
+    {
+      "tick": 0,
+      "phase": "contact_L",
+      "bones": {
+        "chest": [
+          10,
+          -6,
+          0
+        ],
+        "head": [
+          -5,
+          5,
+          0
+        ],
+        "upperarmr": [
+          -28,
+          0,
+          -15
+        ],
+        "lowerarmr": [
+          -82,
+          0,
+          0
+        ],
+        "upperarml": [
+          -28,
+          0,
+          10
+        ],
+        "lowerarml": [
+          -62,
+          0,
+          0
+        ],
+        "upperlegl": [
+          -24,
+          0,
+          4
+        ],
+        "lowerlegl": [
+          18,
+          0,
+          0
+        ],
+        "upperlegr": [
+          20,
+          0,
+          -4
+        ],
+        "lowerlegr": [
+          24,
+          0,
+          0
+        ],
+        "wingl_shoulder": [
+          -12,
+          0,
+          0
+        ],
+        "wingl_mid": [
+          -3,
+          0,
+          0
+        ],
+        "wingl_tip": [
+          -4,
+          0,
+          0
+        ],
+        "wingr_shoulder": [
+          0,
+          0,
+          0
+        ],
+        "wingr_mid": [
+          -3,
+          0,
+          0
+        ],
+        "wingr_tip": [
+          -10,
+          0,
+          0
+        ],
+        "tail_base": [
+          3,
+          0,
+          0
+        ],
+        "tail_tip": [
+          1,
+          0,
+          0
+        ]
+      },
+      "hips_move": [
+        0,
+        -0.008,
+        0
+      ]
+    },
+    {
+      "tick": 8,
+      "phase": "pass_L",
+      "bones": {
+        "chest": [
+          8,
+          0,
+          0
+        ],
+        "head": [
+          -4,
+          0,
+          0
+        ],
+        "upperarmr": [
+          -28,
+          0,
+          -15
+        ],
+        "lowerarmr": [
+          -82,
+          0,
+          0
+        ],
+        "upperarml": [
+          -28,
+          0,
+          10
+        ],
+        "lowerarml": [
+          -62,
+          0,
+          0
+        ],
+        "upperlegl": [
+          -6,
+          0,
+          4
+        ],
+        "lowerlegl": [
+          14,
+          0,
+          0
+        ],
+        "upperlegr": [
+          -8,
+          0,
+          -4
+        ],
+        "lowerlegr": [
+          42,
+          0,
+          0
+        ],
+        "wingl_shoulder": [
+          -12,
+          0,
+          0
+        ],
+        "wingl_mid": [
+          -3,
+          0,
+          0
+        ],
+        "wingl_tip": [
+          -4,
+          0,
+          0
+        ],
+        "wingr_shoulder": [
+          0,
+          0,
+          0
+        ],
+        "wingr_mid": [
+          -3,
+          0,
+          0
+        ],
+        "wingr_tip": [
+          -10,
+          0,
+          0
+        ],
+        "tail_base": [
+          3,
+          0,
+          0
+        ],
+        "tail_tip": [
+          1,
+          0,
+          0
+        ]
+      },
+      "hips_move": [
+        0,
+        0.01,
+        0
+      ]
+    },
+    {
+      "tick": 16,
+      "phase": "contact_R",
+      "bones": {
+        "chest": [
+          10,
+          6,
+          0
+        ],
+        "head": [
+          -5,
+          -5,
+          0
+        ],
+        "upperarmr": [
+          -28,
+          0,
+          -15
+        ],
+        "lowerarmr": [
+          -82,
+          0,
+          0
+        ],
+        "upperarml": [
+          -28,
+          0,
+          10
+        ],
+        "lowerarml": [
+          -62,
+          0,
+          0
+        ],
+        "upperlegl": [
+          20,
+          0,
+          4
+        ],
+        "lowerlegl": [
+          24,
+          0,
+          0
+        ],
+        "upperlegr": [
+          -24,
+          0,
+          -4
+        ],
+        "lowerlegr": [
+          18,
+          0,
+          0
+        ],
+        "wingl_shoulder": [
+          -12,
+          0,
+          0
+        ],
+        "wingl_mid": [
+          -3,
+          0,
+          0
+        ],
+        "wingl_tip": [
+          -4,
+          0,
+          0
+        ],
+        "wingr_shoulder": [
+          0,
+          0,
+          0
+        ],
+        "wingr_mid": [
+          -3,
+          0,
+          0
+        ],
+        "wingr_tip": [
+          -10,
+          0,
+          0
+        ],
+        "tail_base": [
+          3,
+          0,
+          0
+        ],
+        "tail_tip": [
+          1,
+          0,
+          0
+        ]
+      },
+      "hips_move": [
+        0,
+        -0.008,
+        0
+      ]
+    },
+    {
+      "tick": 24,
+      "phase": "pass_R",
+      "bones": {
+        "chest": [
+          8,
+          0,
+          0
+        ],
+        "head": [
+          -4,
+          0,
+          0
+        ],
+        "upperarmr": [
+          -28,
+          0,
+          -15
+        ],
+        "lowerarmr": [
+          -82,
+          0,
+          0
+        ],
+        "upperarml": [
+          -28,
+          0,
+          10
+        ],
+        "lowerarml": [
+          -62,
+          0,
+          0
+        ],
+        "upperlegl": [
+          -8,
+          0,
+          4
+        ],
+        "lowerlegl": [
+          42,
+          0,
+          0
+        ],
+        "upperlegr": [
+          -6,
+          0,
+          -4
+        ],
+        "lowerlegr": [
+          14,
+          0,
+          0
+        ],
+        "wingl_shoulder": [
+          -12,
+          0,
+          0
+        ],
+        "wingl_mid": [
+          -3,
+          0,
+          0
+        ],
+        "wingl_tip": [
+          -4,
+          0,
+          0
+        ],
+        "wingr_shoulder": [
+          0,
+          0,
+          0
+        ],
+        "wingr_mid": [
+          -3,
+          0,
+          0
+        ],
+        "wingr_tip": [
+          -10,
+          0,
+          0
+        ],
+        "tail_base": [
+          3,
+          0,
+          0
+        ],
+        "tail_tip": [
+          1,
+          0,
+          0
+        ]
+      },
+      "hips_move": [
+        0,
+        0.01,
+        0
+      ]
+    },
+    {
+      "tick": 30,
+      "phase": "contact_L_in",
+      "bones": {
+        "chest": [
+          10,
+          -6,
+          0
+        ],
+        "head": [
+          -5,
+          5,
+          0
+        ],
+        "upperarmr": [
+          -28,
+          0,
+          -15
+        ],
+        "lowerarmr": [
+          -82,
+          0,
+          0
+        ],
+        "upperarml": [
+          -28,
+          0,
+          10
+        ],
+        "lowerarml": [
+          -62,
+          0,
+          0
+        ],
+        "upperlegl": [
+          -24,
+          0,
+          4
+        ],
+        "lowerlegl": [
+          18,
+          0,
+          0
+        ],
+        "upperlegr": [
+          20,
+          0,
+          -4
+        ],
+        "lowerlegr": [
+          24.5,
+          0,
+          0
+        ],
+        "wingl_shoulder": [
+          -12,
+          0,
+          0
+        ],
+        "wingl_mid": [
+          -3,
+          0,
+          0
+        ],
+        "wingl_tip": [
+          -4,
+          0,
+          0
+        ],
+        "wingr_shoulder": [
+          0,
+          0,
+          0
+        ],
+        "wingr_mid": [
+          -3,
+          0,
+          0
+        ],
+        "wingr_tip": [
+          -10,
+          0,
+          0
+        ],
+        "tail_base": [
+          3,
+          0,
+          0
+        ],
+        "tail_tip": [
+          1,
+          0,
+          0
+        ]
+      },
+      "hips_move": [
+        0,
+        -0.008,
+        0
+      ]
+    }
+  ],
+  "action": [
+    20,
+    21
+  ]
+}

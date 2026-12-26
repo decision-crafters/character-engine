@@ -799,3 +799,64 @@ footer {
     font-size: 16px;
   }
 }
+
+#roster {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  margin-top: 28px;
+  scroll-margin-top: 110px;
+}
+#roster button {
+  background: #1b2338;
+  padding: 10px 0;
+  border-bottom: 3px solid transparent;
+}
+#roster img {
+  display: block;
+  height: clamp(74px, 9vw, 122px);
+  max-width: 95%;
+  margin: 0 auto 6px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+#roster button:hover,
+#roster button[aria-pressed='true'] {
+  background: #2b3753;
+  color: var(--gold);
+  border-color: var(--gold);
+}
+.pack {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 32px;
+  padding-top: 26px;
+  border-top: 1px solid #ffffff35;
+}
+.pack strong {
+  font-size: 20px;
+}
+.pack .note {
+  max-width: 660px;
+  margin: 6px 0 0;
+}
+.pack .note a {
+  color: var(--paper);
+  text-decoration: underline;
+}
+.pack .btn {
+  flex-shrink: 0;
+  background: var(--gold);
+  color: var(--ink);
+}
+@media (max-width: 720px) {
+  #roster {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .pack {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

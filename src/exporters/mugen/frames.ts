@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { resolve, dirname, relative, isAbsolute } from 'node:path';
 import { encodeIndexedPng, decodeIndexedPng, type RGB } from './png.ts';
 import type { Fighter, Move, Cel, Box } from './types.ts';
+import { projectileSprites } from './projectile.ts';
 import { commonActions } from './validate.ts';
 
 interface Frame {
@@ -10,6 +11,7 @@ interface Frame {
   axis: [number, number];
   size: [number, number];
   sprite: string;
+  bones?: { handl?: [number, number] };
   boxes: { c1: Box[]; c2: Box[] };
 }
 interface Clip {
@@ -20,6 +22,7 @@ interface Clip {
   frames: Frame[];
   damage?: number;
   launch?: Move['launch'];
+  projectile?: { tick: number; speed: number; damage: number };
 }
 interface Render {
   character?: { name: string };
@@ -78,14 +81,48 @@ export async function fromFrames(file: string, override?: string) {
       if (!clip.loop && ((action >= 200 && action < 5000) || [180, 5110, 5150].includes(action)))
         seq.at(-1)!.ticks = -1;
       f.actions.set(action, seq);
-      if (action >= 200 && action < 5000 && seq.some((c) => c.hit.length)) {
+      let shot: Move['shot'];
+      if (clip.projectile) {
+        const { tick, speed } = clip.projectile;
+        const hand = clip.frames[tick]?.bones?.handl;
+        if (
+          action < 200 ||
+          action >= 3000 ||
+          !Array.isArray(hand) ||
+          !hand.every(Number.isFinite) ||
+          hand.length !== 2 ||
+          clip.launch ||
+          clip.loop ||
+          seq.some((c) => c.hit.length)
+        )
+          throw Error('Expected a grounded projectile cast with a handl origin at release');
+        const group = 6000 + action;
+        if (f.actions.has(group) || m.moves.some((c) => c.group === group))
+          throw Error('Projectile group conflict ' + group);
+        const sprites = projectileSprites(group, f.palette);
+        const box: Box[] = [[-13, -13, 13, 13]];
+        f.actions.set(
+          group,
+          sprites.map(({ image }) => ({ group, image, hurt: box, hit: box, ticks: 3 })),
+        );
+        f.sprites.push(...sprites);
+        shot = {
+          action: group,
+          tick,
+          speed,
+          x: Math.round(hand[0] * f.scale),
+          y: Math.round(hand[1] * f.scale),
+        };
+      }
+      if (action >= 200 && action < 5000 && (shot || seq.some((c) => c.hit.length))) {
         f.moves.push({
           id: action,
           button: '',
           name: clip.name,
-          damage: clip.damage ?? (clip.launch ? 85 : 45),
+          shot,
+          damage: clip.projectile?.damage ?? clip.damage ?? (clip.launch ? 85 : 45),
           launch: clip.launch ?? undefined,
-          special: !!clip.launch || action >= 1000,
+          special: !!shot || !!clip.launch || action >= 1000,
         });
       }
     }

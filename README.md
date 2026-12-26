@@ -8,6 +8,12 @@ Create an editable OpenBone rig from layered PNG artwork, check a motion against
 
 [Watch the full round](https://raw.githubusercontent.com/decision-crafters/character-engine/main/docs/rooftop.mp4) · [Fight choreography](examples/renzo/fight/round.mjs) · [Render on GitHub](https://github.com/decision-crafters/character-engine/actions/workflows/character.yml)
 
+## Try the six Three.js fighters
+
+[Browse the roster](https://decision-crafters.github.io/character-engine/#roster) · [Watch the matches](docs/three/matches.mp4) · [Download the Ikemen GO pack](docs/three/three-fighters.zip)
+
+Bennu, Kaia, Anvil, Lotus, Sable and Renzo 3D use an included skinned model and editable bone keyframes. Run `npm run three` after setup to render and pack all six. These examples cover idle, walk and nine attacks across the roster. Each fighter uses idle for 82 other common actions. [See setup, controls, source and tests](examples/three/).
+
 ## Play Sol vs. Tide in Ikemen GO
 
 [Download the two playable fighters](https://raw.githubusercontent.com/decision-crafters/character-engine/main/docs/renzo-ikemen.zip) · [Controls and installation](examples/renzo/ikemen/PLAY.md)

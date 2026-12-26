@@ -102,3 +102,48 @@ test('import Three-Fighter axes and exact per-frame boxes, reporting the placeho
   assert.match(files.air, /Clsn1\[0\] = 4, -8, 13, -2/);
   assert.equal(readSff(files.sff).sprites.at(-1).w, 120);
 });
+
+test('a projectile cast uses the scaled hand at release and its own collision action', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'ce-cast-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  await writeFile(join(dir, 'face.png'), png);
+  const cel = {
+    sprite: 'face.png',
+    image: 0,
+    size: [25, 25],
+    axis: [12, 24],
+    boxes: { c2: [[-8, -21, 7, 0]], c1: [] },
+  };
+  const release = { ...cel, image: 1, bones: { handl: [60, -120] } };
+  const cast = {
+    name: 'cast',
+    group: 240,
+    loop: false,
+    frames: [cel, release],
+    projectile: { tick: 1, speed: 5.5, damage: 65 },
+  };
+  const moves = [{ name: 'idle', group: 0, loop: true, frames: [cel] }, cast];
+  const file = join(dir, 'frames.json');
+  async function load() {
+    await writeFile(
+      file,
+      JSON.stringify({ palette, moves, ikemen: { portrait: 'face.png', scale: 0.5 } }),
+    );
+    return (await fromFrames(file, 'opal')).fighter;
+  }
+  const fighter = await load();
+  assert.deepEqual(fighter.moves[0].shot, { action: 6240, tick: 1, speed: 5.5, x: 30, y: -60 });
+  assert.equal(fighter.moves[0].damage, 65);
+  assert(fighter.actions.get(240).every((c) => !c.hit.length));
+  const files = compile(fighter);
+  assert.match(files.cns, /offset = 30,-60/);
+  assert.equal(readSff(files.sff).sprites.filter((s) => s.group === 6240).length, 2);
+  cast.loop = true;
+  await assert.rejects(load, /grounded projectile/);
+  cast.loop = false;
+  cast.projectile.tick = 0;
+  await assert.rejects(load, /handl/);
+  cast.projectile.tick = 1;
+  cel.boxes.c1.push([1, -5, 5, -1]);
+  await assert.rejects(load, /grounded projectile/);
+});

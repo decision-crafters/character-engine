@@ -14,6 +14,8 @@ Use the original indexed PNGs with their shared palette, per-frame axes, `boxes.
 
 Each source frame is one game tick. Attack actions in 200–4999 with an attack box map by ascending ID to x, y, z, a, b and c. A launch uses the source tick, velocity and gravity. The importer reports missing common actions and temporarily fills them with idle. Replace these poses before treating the import as a finished fighter. For example, the Bennu test used idle, walk, Wing Slash and Phoenix Rise. The test checked file interoperability and a CPU match.
 
+For a grounded projectile like [Blue Comet](../../../examples/three/fighters/renzo/moves/blue_comet.json), include `projectile` with zero-based `tick`, positive `speed` and `damage`. Use an action ID in 200–2999. Supply `bones.handl` as an [x, y] pair in sprite pixels relative to the axis on the release frame. The importer scales the origin into game units. Keep the casting clip non-looping, with no launch or melee boxes. Reserve group and action `6000 + action ID` for the two projectile sprites and their own collision boxes.
+
 ## Author a fighter
 
 Use [Fighter](types.ts) and [exportFighter](index.ts) from Node.js 24. See the [Renzo adapter](../../../examples/renzo/ikemen/export.mjs), [attack definitions](../../../examples/renzo/ikemen/moves.mjs) and [small test fixture](../../../tests/mugen.test.mjs).
