@@ -1,0 +1,122 @@
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => document.querySelectorAll(s);
+const canvas = $('canvas'),
+  ctx = canvas.getContext('2d');
+const scrub = $('input[type=range]'),
+  overlay = $('input[type=checkbox]'),
+  play = $('#play');
+let side = 'sol',
+  selected = 0,
+  data,
+  sheet,
+  timer;
+function draw() {
+  if (!data) return;
+  const { frames } = data.actions[selected];
+  const frame = frames[Number(scrub.value) - 1];
+  const [x, y, w, h, a, b] = data.tiles[frame.key];
+  ctx.clearRect(0, 0, 620, 450);
+  ctx.save();
+  ctx.translate(273, 407);
+  ctx.drawImage(sheet, x, y, w, h, -a, -b, w, h);
+  let active = false;
+  if (overlay.checked)
+    for (const [kind, l, t, r, d] of frame.boxes) {
+      const attack = kind === 1;
+      active ||= attack;
+      ctx.strokeStyle = attack ? '#ff5240' : '#4fcdf9';
+      ctx.lineWidth = 2;
+      ctx.fillStyle = ctx.strokeStyle + '30';
+      ctx.fillRect(l, t, r - l, d - t);
+      ctx.strokeRect(l, t, r - l, d - t);
+    }
+  ctx.restore();
+  $('output').textContent = scrub.value + ' / ' + frames.length;
+  $('.status').textContent = active ? 'Active hitbox' : '';
+}
+function pause() {
+  clearInterval(timer);
+  timer = null;
+  play.textContent = '▶︎';
+  play.setAttribute('aria-label', 'Play move');
+}
+function choose(i) {
+  pause();
+  selected = i;
+  const { frames } = data.actions[i];
+  scrub.max = frames.length;
+  const contact = frames.findIndex((f) => f.boxes.some((box) => box[0] === 1));
+  scrub.value = contact < 0 ? Math.ceil(frames.length * 0.6) : contact + 1;
+  $$('#attacks button').forEach((btn, j) => btn.setAttribute('aria-pressed', i === j));
+  draw();
+}
+async function load(which) {
+  side = which;
+  const name = side === 'sol' ? 'Renzo Sol' : 'Renzo Tide';
+  document.body.classList.toggle('tide', side === 'tide');
+  $('.fighter').src = side + '.webp';
+  $('.fighter').alt = name + ' throwing a straight punch';
+  $('.select strong').textContent = name;
+  $$('[data-side]').forEach((b) => b.setAttribute('aria-pressed', side === b.dataset.side));
+  pause();
+  data = null;
+  ctx.clearRect(0, 0, 620, 450);
+  $('#attacks').replaceChildren();
+  $('.status').textContent = 'Loading sprites…';
+  play.disabled = scrub.disabled = true;
+  try {
+    const img = new Image();
+    img.src = which + '-moves.webp';
+    const [json] = await Promise.all([fetch(which + '.json').then((r) => r.json()), img.decode()]);
+    if (side !== which) return;
+    sheet = img;
+    data = json;
+    data.actions.forEach((m, i) => {
+      const btn = document.createElement('button');
+      for (const [tag, text] of [
+        ['kbd', 'ASDZXC'['xyzabc'.indexOf(m.button)]],
+        ['span', m.name],
+        ['b', m.damage],
+      ]) {
+        const el = document.createElement(tag);
+        el.textContent = text;
+        btn.append(el);
+      }
+      btn.onclick = () => choose(i);
+      $('#attacks').append(btn);
+    });
+    play.disabled = scrub.disabled = false;
+    choose(selected);
+  } catch {
+    if (side === which) $('.status').textContent = 'Could not load sprites. Retry with a fighter tab.';
+  }
+}
+$$('.select button').forEach((b) => (b.onclick = () => load(side === 'sol' ? 'tide' : 'sol')));
+$$('[data-side]').forEach((b) => (b.onclick = () => load(b.dataset.side)));
+scrub.oninput = () => {
+  pause();
+  draw();
+};
+overlay.onchange = draw;
+play.onclick = () => {
+  if (timer) return pause();
+  scrub.value = 1;
+  draw();
+  play.textContent = 'Ⅱ';
+  play.setAttribute('aria-label', 'Pause move');
+  timer = setInterval(() => {
+    scrub.value = (Number(scrub.value) % Number(scrub.max)) + 1;
+    draw();
+  }, 1000 / 15);
+};
+$$('video').forEach(
+  (v) =>
+    (v.onplay = () => {
+      pause();
+      for (const other of $$('video')) if (other !== v) other.pause();
+    }),
+);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) pause();
+});
+load('sol');

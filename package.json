@@ -20,8 +20,9 @@
     "combo:frames": "node examples/renzo/build-combo.mjs && node src/cli.ts render out/combo/renzo.obone --scale 2 --out out/combo/frames",
     "fight": "npm run combo:frames && node examples/renzo/fight/reactions.mjs && npm run fight:video",
     "fight:video": "node examples/renzo/fight/video.mjs && node examples/renzo/fight/verify.mjs",
-    "ikemen:pack": "node examples/renzo/ikemen/export.mjs",
-    "ikemen": "npm run combo:frames && node examples/renzo/fight/reactions.mjs && node examples/renzo/ikemen/export.mjs"
+    "ikemen:pack": "node examples/renzo/ikemen/footwork.mjs && node examples/renzo/ikemen/export.mjs",
+    "ikemen": "npm run combo:frames && node examples/renzo/fight/reactions.mjs && npm run ikemen:pack",
+    "ikemen:publish-assets": "node examples/renzo/ikemen/site.mjs && python3 examples/renzo/ikemen/package.py"
   },
   "dependencies": {
     "@napi-rs/canvas": "1.0.11",

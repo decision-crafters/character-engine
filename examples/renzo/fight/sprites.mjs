@@ -34,8 +34,12 @@ export async function sprite(a) {
   const { bank, index, side } = a,
     key = bank + index + '-' + side;
   if (cache.has(key)) return cache.get(key);
-  const extra = bank === 'r';
-  const img = await loadImage((extra ? 'out/fight/reactions/' : 'out/combo/frames/') + pngName(index));
+  const extra = bank === 'r',
+    step = bank === 's';
+  const img = await loadImage(
+    (extra ? 'out/fight/reactions/' : step ? 'out/ikemen/footwork/' : 'out/combo/frames/') +
+      pngName(index),
+  );
   const w = img.width,
     h = img.height;
   const raw = createCanvas(w, h).getContext('2d');
@@ -60,14 +64,14 @@ export async function sprite(a) {
   const tex = createCanvas(x1 - x0 + 1, y1 - y0 + 1);
   tex.getContext('2d').putImageData(pixels, -x0, -y0);
   const m = motion(index);
-  const cx = extra ? 320 : 235 + (m.left.x + m.right.x) / 2;
+  const cx = extra ? 320 : step ? 235 : 235 + (m.left.x + m.right.x) / 2;
   const ground =
     extra && index >= 101 && index <= 150
       ? (y1 + 1) / 2 - 18 * clamp((index - 126) / 17)
       : extra
         ? 509
         : 517;
-  const entry = { tex, dx: (x0 / 2 - cx) * scale, dy: (y0 / 2 - ground) * scale };
+  const entry = { tex, ground, dx: (x0 / 2 - cx) * scale, dy: (y0 / 2 - ground) * scale };
   if (cache.size >= 110) cache.delete(cache.keys().next().value);
   cache.set(key, entry);
   return entry;

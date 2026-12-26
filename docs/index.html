@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Character Engine — Decision Crafters</title>
+    <meta
+      name="description"
+      content="Build 2D fighters from layered art with OpenBone and Three.js. Inspect the moves and play Renzo Sol and Tide in Ikemen GO."
+    />
+    <link rel="icon" href="mark.svg" />
+    <link rel="preload" href="fonts/anton.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="site.css" />
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <header class="wrap">
+      <a class="brand" href="./"><img src="mark.svg" alt="" width="43" height="38" />Character Engine</a>
+      <nav aria-label="Main">
+        <a href="#lab">Move lab</a><a href="#matches">Matches</a><a href="#start">Get started</a>
+      </nav>
+      <a class="github" href="https://github.com/decision-crafters/character-engine"
+        ><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path
+            d="M12 .5a11.8 11.8 0 0 0-3.73 23c.59.1.8-.25.8-.57v-2.2c-3.3.72-4-1.4-4-1.4-.53-1.37-1.31-1.73-1.31-1.73-1.08-.74.08-.72.08-.72 1.19.08 1.82 1.22 1.82 1.22 1.06 1.82 2.78 1.3 3.45 1 .1-.76.41-1.28.75-1.57-2.63-.3-5.4-1.31-5.4-5.86 0-1.3.47-2.36 1.23-3.19-.12-.3-.53-1.5.12-3.15 0 0 1-.32 3.26 1.22a11.3 11.3 0 0 1 5.94 0c2.26-1.54 3.26-1.22 3.26-1.22.65 1.65.24 2.85.12 3.15.76.83 1.23 1.9 1.23 3.19 0 4.56-2.78 5.55-5.42 5.85.43.37.81 1.1.81 2.21v3.2c0 .32.21.68.81.57A11.8 11.8 0 0 0 12 .5Z"
+          /></svg
+        >GitHub <span>↗</span></a
+      >
+    </header>
+    <main>
+      <section class="hero">
+        <div class="wrap heroGrid">
+          <div class="intro">
+            <div class="tag"><i></i> 2D fighter toolkit</div>
+            <h1>Character<br /><em>Engine</em></h1>
+            <p>
+              Turn layered artwork into playable fighters with OpenBone and Three.js. Try Renzo’s moves,
+              then take both fighters into Ikemen GO.
+            </p>
+            <div class="buttons">
+              <a class="btn" href="renzo-ikemen.zip" download
+                ><svg
+                  viewBox="0 0 24 24"
+                  width="20"
+                  height="20"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  aria-hidden="true"
+                >
+                  <path d="M12 2v14m-6-6 6 6 6-6M3 16v5h18v-5" /></svg
+                >Download fighters</a
+              >
+              <a class="play" href="#matches"><span>▶︎</span>Watch match</a>
+            </div>
+          </div>
+          <div class="stage">
+            <div class="disc"></div>
+            <svg class="streak" viewBox="0 0 820 540" preserveAspectRatio="none" aria-hidden="true">
+              <path
+                fill="currentColor"
+                d="M5 335 771 97 702 128 803 102 104 348 306 270ZM234 429 773 289 371 403 735 324 234 449Z"
+              />
+              <path
+                fill="var(--paper)"
+                d="M76 321 774 113 211 290 775 139 360 266ZM117 380 793 221 565 283 745 250 78 415Z"
+              />
+              <path
+                fill="var(--accent)"
+                d="M8 291 596 126 196 244ZM416 329 801 212 639 274ZM78 425 519 308 256 393ZM391 149 700 50 636 77Z"
+              />
+            </svg>
+            <div class="shadow"></div>
+            <img
+              width="927"
+              height="718"
+              class="fighter"
+              src="sol.webp"
+              alt="Renzo Sol in a low stance throwing a straight punch"
+              fetchpriority="high"
+            />
+            <div class="select">
+              <button aria-label="Previous fighter">←</button
+              ><strong aria-live="polite">Renzo Sol</strong><button aria-label="Next fighter">→</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="lab" class="dark">
+        <div class="wrap block">
+          <div class="row">
+            <h2>Move lab</h2>
+            <div class="tabs" aria-label="Fighter">
+              <button data-side="sol" aria-pressed="true">Renzo Sol</button
+              ><button data-side="tide" aria-pressed="false">Renzo Tide</button>
+            </div>
+          </div>
+          <div class="lab">
+            <div class="console">
+              <div class="screen">
+                <canvas
+                  width="620"
+                  height="450"
+                  aria-label="Selected attack pose and collision boxes"
+                ></canvas
+                ><span class="status" role="status">Loading sprites…</span>
+              </div>
+              <div class="scrub">
+                <button id="play" aria-label="Play move">▶︎</button
+                ><input
+                  type="range"
+                  min="1"
+                  max="15"
+                  value="6"
+                  aria-label="Attack frame"
+                /><output></output>
+              </div>
+            </div>
+            <div class="actions">
+              <div class="labels"><span>P1</span><span>Move</span><span>Damage</span></div>
+              <div id="attacks"></div>
+              <label><input type="checkbox" checked />Show boxes</label
+              ><span class="key red">Attack</span><span class="key blue">Body</span>
+              <p class="note">
+                Drag the slider to inspect one pose or press Play for a quarter-speed loop. Projectiles
+                and movement across the stage appear in the match below.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="matches" class="wrap block">
+        <h2>Matches</h2>
+        <div class="videos">
+          <article>
+            <video controls preload="none" playsinline poster="quick-vs.jpg" src="quick-vs.mp4"></video>
+            <h3>Quick VS</h3>
+            <p>Sol and Tide fight a CPU round in Ikemen GO. Silent capture.</p>
+          </article>
+          <article>
+            <video controls preload="none" playsinline poster="rooftop.jpg" src="rooftop.mp4"></video>
+            <h3>Rooftop duel</h3>
+            <p>A choreographed fight using the same rig and original sound effects.</p>
+          </article>
+        </div>
+      </section>
+      <section id="start" class="wrap block">
+        <h2>Get started</h2>
+        <details open>
+          <summary>Play in Ikemen GO</summary>
+          <p>
+            <a href="renzo-ikemen.zip" download>Download the fighter pack</a> and copy both folders
+            inside <code>chars/</code> to your game's <code>chars/</code> directory. Add
+            <code>renzo_sol</code> and <code>renzo_tide</code> on separate lines under
+            <code>[Characters]</code> in your active <code>select.def</code>.
+          </p>
+          <p>
+            Hold back to guard. On the default P1 keyboard, press A → S → X as each punch connects to
+            chain a jab, cross and dash.
+            <a
+              href="https://github.com/decision-crafters/character-engine/blob/main/examples/renzo/ikemen/PLAY.md"
+              >Full controls ↗</a
+            >
+          </p>
+        </details>
+        <details>
+          <summary>Build a fighter from source</summary>
+          <p>
+            Clone the <a href="https://github.com/decision-crafters/character-engine">repository</a> and
+            install Node.js 24 and Chrome or Chromium. Run these commands in the project root.
+          </p>
+          <pre>
+npm ci
+npm test
+npm run ikemen</pre
+          >
+          <p>
+            Find the playable folders under <code>out/ikemen/chars/</code>. Use the
+            <a href="https://github.com/decision-crafters/character-engine/tree/main/src/exporters/mugen"
+              >exporter guide</a
+            >
+            to bring in another fighter.
+          </p>
+        </details>
+        <details>
+          <summary>Compatibility and testing</summary>
+          <p>
+            Tested with the
+            <a
+              href="https://github.com/decision-crafters/Ikemen-GO/commit/9097056ff36da9019ab7820e0e19892372ca1078"
+              >Decision Crafters Ikemen GO fork</a
+            >
+            on Linux in Quick VS. A complete game installation is required. MUGEN 1.1 and Fighter Factory
+            checks are pending.
+          </p>
+        </details>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap row">
+        <a class="brand" href="./"><img src="mark.svg" alt="" width="38" />Character Engine</a
+        ><a href="https://github.com/decision-crafters">Decision Crafters ↗</a>
+      </div>
+    </footer>
+  </body>
+</html>

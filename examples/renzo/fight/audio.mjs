@@ -1,9 +1,9 @@
 // Deterministic foley. Each short noise burst and pitch drop follows the output frame clock.
 import { clock, hits, shots } from './round.mjs';
 import { writeFileSync } from 'node:fs';
-export function sound() {
+function mixer(frames) {
   const rate = 48000,
-    pcm = new Float32Array(clock.length * 800);
+    pcm = new Float32Array(frames * 800);
   let seed = 81;
   function burst(frame, length, level, hz, noise, smoothing, attack = 0.002) {
     let low = 0,
@@ -20,6 +20,41 @@ export function sound() {
         pcm[index] += level * envelope * (noise * low + (1 - noise) * Math.sin(phase));
     }
   }
+  function encode() {
+    const bytes = Buffer.alloc(pcm.length * 2);
+    for (let i = 0; i < pcm.length; i++)
+      bytes.writeInt16LE(Math.round(29000 * Math.tanh(pcm[i])), i * 2);
+    return bytes;
+  }
+  return { burst, encode };
+}
+
+export function impactSounds() {
+  function impact(block) {
+    const { burst, encode } = mixer(30);
+    burst(0, 0.115, 0.78, 330, 0.81, 0.93);
+    burst(0, block ? 0.19 : 0.45, block ? 0.42 : 0.96, block ? 420 : 161, 0.28, 0.28);
+    if (block) burst(0, 0.25, 0.24, 1860, 0.48, 0.84);
+    const pcm = encode(),
+      head = Buffer.alloc(44);
+    head.write('RIFF');
+    head.writeUInt32LE(pcm.length + 36, 4);
+    head.write('WAVEfmt ', 8);
+    head.writeUInt32LE(16, 16);
+    head.writeUInt16LE(1, 20);
+    head.writeUInt16LE(1, 22);
+    head.writeUInt32LE(48000, 24);
+    head.writeUInt32LE(96000, 28);
+    head.writeUInt16LE(2, 32);
+    head.writeUInt16LE(16, 34);
+    head.write('data', 36);
+    head.writeUInt32LE(pcm.length, 40);
+    return Buffer.concat([head, pcm]);
+  }
+  return { hit: impact(false), guard: impact(true) };
+}
+export function sound() {
+  const { burst, encode } = mixer(clock.length);
   const at = (t) => clock.indexOf(t);
   for (const h of hits) {
     const a = h.frame,
@@ -41,7 +76,5 @@ export function sound() {
     burst(at(t), 0.28, t === 1139 ? 0.96 : 0.32, 118, 0.42, 0.24);
   }
   for (const t of [52, 1090, 1177]) burst(at(t), 0.78, 0.76, 156, 0.41, 0.32);
-  const bytes = Buffer.alloc(pcm.length * 2);
-  for (let i = 0; i < pcm.length; i++) bytes.writeInt16LE(Math.round(29000 * Math.tanh(pcm[i])), i * 2);
-  writeFileSync('out/fight/foley.pcm', bytes);
+  writeFileSync('out/fight/foley.pcm', encode());
 }

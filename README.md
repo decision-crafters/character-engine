@@ -1,6 +1,6 @@
 # Character Engine
 
-Create an editable OpenBone rig from layered PNG artwork, check a motion against its key poses, and render transparent frames with Three.js. The first example builds Renzo’s lead jab from 24 layers. The same sequence feeds an AnimSpec sprite sheet and an optional Three-Fighter export.
+Create an editable OpenBone rig from layered PNG artwork, check a motion against its key poses, and render transparent frames with Three.js. [Open the interactive move lab](https://decision-crafters.github.io/character-engine/#lab). The first example builds Renzo’s lead jab from 24 layers. The same sequence feeds an AnimSpec sprite sheet and an optional Three-Fighter export.
 
 [![Sol and Tide meet in a rooftop fight at sunset](docs/rooftop.jpg)](https://raw.githubusercontent.com/decision-crafters/character-engine/main/docs/rooftop.mp4)
 
@@ -10,25 +10,30 @@ Create an editable OpenBone rig from layered PNG artwork, check a motion against
 
 [Download the two playable fighters](https://raw.githubusercontent.com/decision-crafters/character-engine/main/docs/renzo-ikemen.zip) · [Controls and installation](examples/renzo/ikemen/PLAY.md)
 
-The fighters use the rooftop artwork and motion clips. Ikemen GO handles movement, damage, blocking, projectiles and win conditions during play. The default package includes two separately selectable fighters, each with three normals, three specials and computer controls. It uses the installed game's stage, effects and sounds.
+The fighters use the rooftop artwork and motion clips. Ikemen GO handles movement, damage, blocking, projectiles and win conditions during play. The default package includes two separately selectable fighters, each with three normals, three specials and computer controls. The packs include impact and guard sounds. The stage and common effects come from the game. [Watch the Quick VS recording](docs/quick-vs.mp4).
 
 ### Rebuild and test
 
-After the local setup below, point the exporter at a trusted [Three-Fighter checkout](https://github.com/decision-crafters/three-fighter) with its npm dependencies installed. The exporter imports its SFF, palette and indexed PNG utilities. The tested revision was `13c02f9108f93432a7d236b7fc395b62049510ad`.
+After the local setup below, build both fighters with Node.js 24 and Chromium.
 
 ```sh
-npm run ikemen -- ../three-fighter
+npm run ikemen
 ```
 
-This renders the combat and reaction banks into `out/` and writes the two folders under `out/ikemen/chars/`. If you already ran `npm run fight`, use `npm run ikemen:pack -- ../three-fighter` to reuse the frames.
+The command renders the combo, reactions and a separate OpenBone clip for forward and backward steps, crouching guard and an opening bow. It writes both fighters to `out/ikemen/chars/`. If you already ran `npm run fight`, run `npm run ikemen:pack` to reuse the combo and reactions. The [reusable MUGEN exporter](src/exporters/mugen/) also accepts existing Three-Fighter output via `npm run engine -- mugen ../render/frames.json --id my_fighter`.
 
 The Linux match check needs a full Ikemen GO installation with `Ikemen_GO_Linux`, its screenpack, stage0, Python 3, libXtst, Xvfb and xauth. Run this from the Character Engine root on a private display.
 
 ```sh
 SDL_AUDIODRIVER=dummy LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1280x800x24" python3 examples/renzo/ikemen/smoke.py ../ikemen-install
+SDL_AUDIODRIVER=dummy LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1280x800x24" python3 examples/renzo/ikemen/round.py ../ikemen-install
 ```
 
-The check copies the game assets and adds a read-only state probe to temporary fighter copies. It sends the default keyboard inputs, checks all twelve attacks for damage and recovery, tests jab → cross → dash and verifies the transition from knockout to victory. On the [Decision Crafters fork](https://github.com/decision-crafters/Ikemen-GO/commit/9097056ff36da9019ab7820e0e19892372ca1078), the victory pose appeared about two seconds after knockout. See `out/ikemen/checks.json` and `out/ikemen/smoke.log`. The downloadable packs omit the probes. Collision boxes are hand-tuned approximations. Match balance and compatibility with other screenpacks need further testing.
+The input check copies the game assets and adds a read-only state probe to temporary fighter copies. It sends the default keyboard inputs, checks all twelve attacks for damage and recovery, tests jab → cross → dash and verifies the transition from knockout to victory. On the [Decision Crafters fork](https://github.com/decision-crafters/Ikemen-GO/commit/9097056ff36da9019ab7820e0e19892372ca1078), the victory pose appeared about two seconds after knockout. See `out/ikemen/checks.json` and `out/ikemen/smoke.log`. The downloadable packs omit the probes. The second command runs a clean CPU match, verifies the winner and writes the game log and results under `out/ikemen/`. Use `--p2 my_fighter` for a different opponent. Collision boxes follow sampled mesh landmarks with hand-tuned padding. Some actions still share poses. Balance, roster menus, native MUGEN 1.1 and Fighter Factory need further testing.
+
+### GitHub Pages
+
+The [site](https://decision-crafters.github.io/character-engine/) serves `docs/` from main. After testing both packs, run `npm run ikemen:publish-assets` with Python 3 to rebuild the ZIP, fighter art and the move lab from the exported AIR and SFF. It only writes local files. Review the changes before committing. Match videos and posters are maintained separately. To preview locally, run `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs`.
 
 ## Try it
 

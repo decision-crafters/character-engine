@@ -20,7 +20,7 @@ const { values, positionals } = parseArgs({
 const [action, input] = positionals;
 if (values.help || !input || positionals.length !== 2) {
   console.log(
-    'npm run engine -- rig character.json [--out DIR]\nnpm run engine -- render character.obone [--clip NAME] [--scale N] [--frame N] [--out DIR]\nnpm run engine -- pack SEQUENCE_DIR [--id NAME] [--out DIR]',
+    'npm run engine -- rig character.json [--out DIR]\nnpm run engine -- render character.obone [--clip NAME] [--scale N] [--frame N] [--out DIR]\nnpm run engine -- pack SEQUENCE_DIR [--id NAME] [--out DIR]\nnpm run engine -- mugen frames.json [--id NAME] [--out DIR]',
   );
   if (!values.help) process.exitCode = 1;
 } else if (action === 'rig') {
@@ -39,4 +39,10 @@ if (values.help || !input || positionals.length !== 2) {
   });
 } else if (action === 'pack') {
   await pack(input, values.out ?? 'out/animspec', values.id ?? 'character');
-} else throw Error('Expected rig, pack or render');
+} else if (action === 'mugen') {
+  const { fromFrames } = await import('./exporters/mugen/frames.ts');
+  const { exportFighter } = await import('./exporters/mugen/index.ts');
+  const { fighter, placeholders } = await fromFrames(input, values.id);
+  if (placeholders.length) console.warn('Using idle placeholders for actions', placeholders.join(', '));
+  console.log(await exportFighter(fighter, values.out ?? 'out/ikemen/chars'));
+} else throw Error('Expected rig, pack, render or mugen');
