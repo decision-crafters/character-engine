@@ -6,6 +6,30 @@ Create an editable OpenBone rig from layered PNG artwork, check a motion against
 
 [Watch the full round](https://raw.githubusercontent.com/decision-crafters/character-engine/main/docs/rooftop.mp4) · [Fight choreography](examples/renzo/fight/round.mjs) · [Render on GitHub](https://github.com/decision-crafters/character-engine/actions/workflows/character.yml)
 
+## Play Sol vs. Tide in Ikemen GO
+
+[Download the two playable fighters](https://raw.githubusercontent.com/decision-crafters/character-engine/main/docs/renzo-ikemen.zip) · [Controls and installation](examples/renzo/ikemen/PLAY.md)
+
+The fighters use the rooftop artwork and motion clips. Ikemen GO handles movement, damage, blocking, projectiles and win conditions during play. The default package includes two separately selectable fighters, each with three normals, three specials and computer controls. It uses the installed game's stage, effects and sounds.
+
+### Rebuild and test
+
+After the local setup below, point the exporter at a trusted [Three-Fighter checkout](https://github.com/decision-crafters/three-fighter) with its npm dependencies installed. The exporter imports its SFF, palette and indexed PNG utilities. The tested revision was `13c02f9108f93432a7d236b7fc395b62049510ad`.
+
+```sh
+npm run ikemen -- ../three-fighter
+```
+
+This renders the combat and reaction banks into `out/` and writes the two folders under `out/ikemen/chars/`. If you already ran `npm run fight`, use `npm run ikemen:pack -- ../three-fighter` to reuse the frames.
+
+The Linux match check needs a full Ikemen GO installation with `Ikemen_GO_Linux`, its screenpack, stage0, Python 3, libXtst, Xvfb and xauth. Run this from the Character Engine root on a private display.
+
+```sh
+SDL_AUDIODRIVER=dummy LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1280x800x24" python3 examples/renzo/ikemen/smoke.py ../ikemen-install
+```
+
+The check copies the game assets and adds a read-only state probe to temporary fighter copies. It sends the default keyboard inputs, checks all twelve attacks for damage and recovery, tests jab → cross → dash and verifies the transition from knockout to victory. On the [Decision Crafters fork](https://github.com/decision-crafters/Ikemen-GO/commit/9097056ff36da9019ab7820e0e19892372ca1078), the victory pose appeared about two seconds after knockout. See `out/ikemen/checks.json` and `out/ikemen/smoke.log`. The downloadable packs omit the probes. Collision boxes are hand-tuned approximations. Match balance and compatibility with other screenpacks need further testing.
+
 ## Try it
 
 On GitHub, open **Actions → Character review → Run workflow**. The default run produces a contact frame and the editable rigs. Select **Render the full rooftop fight** for the 1080p round or **Render the full jab** for the jab videos, GIF and AnimSpec pack. Download the **renzo-review** artifact from the completed run.
@@ -31,7 +55,7 @@ Inspect `out/contact/0030.png` before generating the full sequence. To render th
 
 ## Sol vs. Tide
 
-Run `npm run fight` after setup. Sol and Tide use the same Renzo rig with different palettes. OpenBone and Three.js generate their poses. The compositor places both fighters on the rooftop and adds shadows, sparks, projectiles, health bars and original sound effects. The result is a choreographed mirror match. The attacks and damage are scripted for this video. The playable Three-Fighter sample still contains only the guard and jab.
+Run `npm run fight` after setup. Sol and Tide use the same Renzo rig with different palettes. OpenBone and Three.js generate their poses. The compositor places both fighters on the rooftop and adds shadows, sparks, projectiles, health bars and original sound effects. The result is a choreographed mirror match. The attacks and damage are scripted for this video. For the playable version use the Ikemen GO packages above.
 
 | Fighter | Special moves |
 | --- | --- |
@@ -87,7 +111,7 @@ npm run engine -- pack out/anim --id jab --out out/pack
 
 The renderer accepts trusted script-free OpenBone JSON files with embedded PNG textures. Frame numbers start at zero. Use separate output folders for different clips. The packer uses the indices in `sequence.json`, resamples supersampled frames to the artboard and writes an `animspec-pack/1` folder. The sheet must fit within 8192 × 8192 pixels. This is an asset handoff to AnimSpec.
 
-## Three-Fighter integration
+## Original guard and jab export
 
 After `npm run demo`, use a trusted local checkout of [Three-Fighter](https://github.com/decision-crafters/three-fighter) with its npm dependencies installed.
 
