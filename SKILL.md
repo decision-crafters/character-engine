@@ -16,6 +16,7 @@ For layered artwork, show the [PNG guide](https://decision-crafters.github.io/ch
 | One illustration, a character sheet, or a transparent full-body PNG | Keep it as the pose reference. A single layer moves as one piece. For independent motion, obtain or prepare separate parts in an image editor. The importer cannot recover hidden artwork. |
 | Separate PNGs plus placement data | Prepare or check `character.json`, then run `rig`. |
 | Existing trusted, script-free `.obone` with embedded PNGs | Review the setup pose or selected clip directly with `render`. |
+| Bennu, Kaia, Anvil, Lotus or Sable using Renzo’s artwork workflow | Start with the [layered examples](examples/GUARDS.md). Run `npm run guards -- bennu` with the requested name. Inspect `out/guards/bennu/0000.png` and `rig.json`. Stop for pose review before authoring motion. |
 | A bundled 3D fighter with a GLB, character config and bone keyframes | Use the Three.js workflow below. The model supplies the geometry. Skip PNG preparation. |
 | A Three-Fighter `frames.json` and rendered frames | Use the playable import instructions below. These are already rendered poses. |
 
@@ -35,6 +36,8 @@ For the full roster use `npm run three`. Follow the [keyboard and CPU checks](ex
 ### Check the manifest and one pose
 
 Use [Renzo's manifest](examples/renzo/character.json) as a working example. Supply a character name and positive integer `width`, `height` and `density`. List layers **back to front**. Give each a unique `id` starting with a letter and using letters, digits, underscores or hyphens, a unique descriptive `name`, a relative `file` and numeric `x`, `y`. Optional `parents` maps child IDs to parent IDs.
+
+For folded guards with ambiguous overlaps, specify `bone` as [jointX, jointY, tipX, tipY] in artboard units on every layer. This selects forward kinematics with authored joints. Omit this field throughout for automatic joint placement and leg IK. [See joint placement](examples/GUARDS.md#joint-placement).
 
 Measure from the artboard's top left, positive right and down. Divide source pixel coordinates and sizes by `density` once. Renzo's 1608 × 1568 source at density 4 gives a 402 × 392 artboard. His head crop is 360 × 300 pixels starting at (768, 296), so `head.png` occupies 90 × 75 units at (192, 74). At density 1 the source pixels and artboard units match. Render `--scale` controls output resolution separately.
 

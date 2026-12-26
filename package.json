@@ -27,7 +27,8 @@
     "three:render": "node examples/three/render.mjs",
     "three:pack": "node examples/three/pack.mjs",
     "three": "npm run three:render && npm run three:pack",
-    "three:publish-assets": "node examples/three/site.mjs && python3 examples/three/package.py"
+    "three:publish-assets": "node examples/three/site.mjs && python3 examples/three/package.py",
+    "guards": "node examples/guards.mjs"
   },
   "dependencies": {
     "@napi-rs/canvas": "1.0.11",

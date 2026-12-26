@@ -8,6 +8,10 @@ Create an editable OpenBone rig from layered PNG artwork, check a motion against
 
 [Watch the full round](https://raw.githubusercontent.com/decision-crafters/character-engine/main/docs/rooftop.mp4) · [Fight choreography](examples/renzo/fight/round.mjs) · [Render on GitHub](https://github.com/decision-crafters/character-engine/actions/workflows/character.yml)
 
+## Review five layered OpenBone guards
+
+Run `npm run guards` to build Bennu, Kaia, Anvil, Lotus and Sable from their own illustrated PNG layers. Use `npm run guards -- kaia` for one fighter. These are setup poses for review. [Compare the original models with the new guards and inspect the rigs](examples/GUARDS.md).
+
 ## Try the six Three.js fighters
 
 [Browse the roster](https://decision-crafters.github.io/character-engine/#roster) · [Watch the matches](docs/three/matches.mp4) · [Download the Ikemen GO pack](docs/three/three-fighters.zip)

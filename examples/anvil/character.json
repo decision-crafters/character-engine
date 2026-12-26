@@ -1,0 +1,261 @@
+{
+  "name": "Anvil",
+  "width": 422,
+  "height": 420,
+  "density": 1,
+  "layers": [
+    {
+      "id": "upperArmLeft",
+      "name": "left upper arm",
+      "file": "layers/upperArmLeft.png",
+      "x": 143,
+      "y": 135,
+      "bone": [
+        275,
+        161,
+        311,
+        200
+      ]
+    },
+    {
+      "id": "wrapLeft",
+      "name": "left forearm",
+      "file": "layers/wrapLeft.png",
+      "x": 290,
+      "y": 136,
+      "bone": [
+        311,
+        200,
+        337,
+        148
+      ]
+    },
+    {
+      "id": "fistLeft",
+      "name": "left hand",
+      "file": "layers/fistLeft.png",
+      "x": 292,
+      "y": 91,
+      "bone": [
+        337,
+        148,
+        335,
+        104
+      ]
+    },
+    {
+      "id": "bootLeft",
+      "name": "left foot",
+      "file": "layers/bootLeft.png",
+      "x": 252,
+      "y": 330,
+      "bone": [
+        300,
+        355,
+        384,
+        393
+      ]
+    },
+    {
+      "id": "shinLeft",
+      "name": "left shin",
+      "file": "layers/shinLeft.png",
+      "x": 244,
+      "y": 283,
+      "bone": [
+        304,
+        275,
+        300,
+        355
+      ]
+    },
+    {
+      "id": "trouserLeft",
+      "name": "left thigh",
+      "file": "layers/trouserLeft.png",
+      "x": 184,
+      "y": 211,
+      "bone": [
+        214,
+        251,
+        304,
+        275
+      ]
+    },
+    {
+      "id": "kneePlateLeft",
+      "name": "kneePlateLeft",
+      "file": "layers/kneePlateLeft.png",
+      "x": 306,
+      "y": 247,
+      "bone": [
+        310,
+        274,
+        329,
+        293
+      ]
+    },
+    {
+      "id": "bootRight",
+      "name": "right foot",
+      "file": "layers/bootRight.png",
+      "x": 15,
+      "y": 313,
+      "bone": [
+        67,
+        363,
+        69,
+        401
+      ]
+    },
+    {
+      "id": "shinRight",
+      "name": "right shin",
+      "file": "layers/shinRight.png",
+      "x": 59,
+      "y": 268,
+      "bone": [
+        159,
+        288,
+        67,
+        363
+      ]
+    },
+    {
+      "id": "trouserRight",
+      "name": "right thigh",
+      "file": "layers/trouserRight.png",
+      "x": 103,
+      "y": 202,
+      "bone": [
+        156,
+        230,
+        159,
+        288
+      ]
+    },
+    {
+      "id": "kneePlateRight",
+      "name": "kneePlateRight",
+      "file": "layers/kneePlateRight.png",
+      "x": 137,
+      "y": 258,
+      "bone": [
+        155,
+        282,
+        169,
+        312
+      ]
+    },
+    {
+      "id": "hips",
+      "name": "hips",
+      "file": "layers/hips.png",
+      "x": 109,
+      "y": 189,
+      "bone": [
+        195,
+        223,
+        196,
+        258
+      ]
+    },
+    {
+      "id": "chest",
+      "name": "torso",
+      "file": "layers/chest.png",
+      "x": 132,
+      "y": 77,
+      "bone": [
+        199,
+        224,
+        215,
+        115
+      ]
+    },
+    {
+      "id": "head",
+      "name": "head",
+      "file": "layers/head.png",
+      "x": 224,
+      "y": 41,
+      "bone": [
+        258,
+        104,
+        274,
+        67
+      ]
+    },
+    {
+      "id": "upperArmRight",
+      "name": "right upper arm",
+      "file": "layers/upperArmRight.png",
+      "x": 111,
+      "y": 90,
+      "bone": [
+        160,
+        113,
+        171,
+        190
+      ]
+    },
+    {
+      "id": "shoulderArmor",
+      "name": "shoulderArmor",
+      "file": "layers/shoulderArmor.png",
+      "x": 112,
+      "y": 47,
+      "bone": [
+        156,
+        111,
+        202,
+        78
+      ]
+    },
+    {
+      "id": "wrapRight",
+      "name": "right forearm",
+      "file": "layers/wrapRight.png",
+      "x": 149,
+      "y": 129,
+      "bone": [
+        171,
+        190,
+        236,
+        164
+      ]
+    },
+    {
+      "id": "fistRight",
+      "name": "right hand",
+      "file": "layers/fistRight.png",
+      "x": 220,
+      "y": 91,
+      "bone": [
+        236,
+        164,
+        274,
+        121
+      ]
+    }
+  ],
+  "parents": {
+    "upperArmLeft": "chest",
+    "wrapLeft": "upperArmLeft",
+    "fistLeft": "wrapLeft",
+    "bootLeft": "shinLeft",
+    "shinLeft": "trouserLeft",
+    "trouserLeft": "hips",
+    "kneePlateLeft": "shinLeft",
+    "bootRight": "shinRight",
+    "shinRight": "trouserRight",
+    "trouserRight": "hips",
+    "kneePlateRight": "shinRight",
+    "chest": "hips",
+    "head": "chest",
+    "upperArmRight": "chest",
+    "shoulderArmor": "upperArmRight",
+    "wrapRight": "upperArmRight",
+    "fistRight": "wrapRight"
+  }
+}

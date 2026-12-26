@@ -18,6 +18,8 @@ export interface Layer {
   file: string;
   x: number;
   y: number;
+  /** Joint and tip in full artboard units, top-left origin. */
+  bone?: [number, number, number, number];
 }
 export interface Character {
   name: string;
@@ -125,7 +127,25 @@ export async function rig(file: string) {
   }
   const draw = () => new OpenBoneInstance(store.doc).drawList();
   const before = draw();
-  const plan = planAutoRig(store.doc, { masks, details: 'bones' });
+  // In folded guards the hand can touch the face or chest. Give authored
+  // joints priority over overlap, and avoid IK targets at stale inferred ankles.
+  const authored = layers.some((l) => l.bone !== undefined);
+  const plan = planAutoRig(store.doc, { masks, details: 'bones', ik: !authored });
+  if (authored) {
+    const bySlot = new Map(plan.bones.map((b) => [b.slot, b]));
+    for (const { id, bone } of layers) {
+      if (!Array.isArray(bone) || bone.length !== 4 || !bone.every(Number.isFinite))
+        throw Error('Supply four finite bone coordinates for every layer. Check ' + id);
+      const [x, y, tx, ty] = bone;
+      const length = Math.hypot(tx - x, ty - y);
+      if (!(length > 0) || !Number.isFinite(length)) throw Error('Invalid bone length for ' + id);
+      const b = bySlot.get('s_' + id)!;
+      b.x = x - width / 2;
+      b.y = height / 2 - y;
+      b.rotation = (Math.atan2(y - ty, tx - x) * 180) / Math.PI;
+      b.length = length;
+    }
+  }
   reparent(plan, cfg.parents ?? {});
   const stats = applyAutoRig(store, plan);
   const issues = validate(store.doc);
