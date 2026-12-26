@@ -4,6 +4,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { parseDocument, serialize, setupWorld, validate } from '@openbone/core';
+import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { rig, type Character } from '../src/rig.ts';
 
 for (const id of ['bennu', 'kaia', 'anvil', 'lotus', 'sable']) {
@@ -73,5 +74,45 @@ test('explicit joints require complete, non-degenerate coordinates', async (t) =
     ];
     await writeFile(path, JSON.stringify({ name: 'Test', width: 150, height: 210, density: 1, layers }));
     await assert.rejects(rig(path), /bone/);
+  }
+});
+
+test('the published guards and skeleton overlays match the illustrated sources', async () => {
+  const html = await readFile('docs/index.html', 'utf8');
+  for (const id of ['bennu', 'kaia', 'anvil', 'lotus', 'sable']) {
+    const base = 'docs/guards/' + id;
+    const cfg: Character = JSON.parse(await readFile('examples/' + id + '/character.json', 'utf8'));
+    assert.match(
+      html,
+      new RegExp('data-side="' + id + '"[^>]*>\\s*<img [^>]*src="guards/' + id + '\\.png"'),
+    );
+    const guard = parseDocument(await readFile(base + '.obone'));
+    assert.deepEqual(validate(guard), []);
+    assert.equal(guard.name, cfg.name);
+    assert.deepEqual(
+      JSON.parse(await readFile(base + '.json', 'utf8')),
+      cfg.layers.map((l) => l.bone),
+    );
+    const { width, height, density } = cfg;
+    const ctx = createCanvas(width, height).getContext('2d');
+    for (const layer of cfg.layers) {
+      const bytes = await readFile('examples/' + id + '/' + layer.file);
+      assert.equal(
+        guard.images.find((i) => i.id === 'tex_' + layer.id)?.src,
+        'data:image/png;base64,' + bytes.toString('base64'),
+      );
+      const img = await loadImage(bytes);
+      ctx.drawImage(img, layer.x, layer.y, img.width / density, img.height / density);
+    }
+    const expected = ctx.getImageData(0, 0, width, height).data;
+    ctx.clearRect(0, 0, width, height);
+    const render = await loadImage(base + '.png');
+    assert.deepEqual([render.width, render.height], [width, height]);
+    ctx.drawImage(render, 0, 0);
+    const pixels = ctx.getImageData(0, 0, width, height).data;
+    assert(
+      pixels.every((v, i) => Math.abs(v - expected[i]) <= 1),
+      id + ' has a stale guard render',
+    );
   }
 });

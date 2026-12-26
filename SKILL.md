@@ -28,9 +28,11 @@ For layered artwork, show the [PNG guide](https://decision-crafters.github.io/ch
 | A bundled 3D fighter with a GLB, character config and bone keyframes | Use the Three.js workflow below. The model supplies the geometry. Skip PNG preparation. |
 | A Three-Fighter `frames.json` and rendered frames | Use the playable import instructions below. These are already rendered poses. |
 
+For website updates to the five illustrated guards, run `npm run guards:publish-assets`, inspect the default Illustrated roster and verify the PNGs and rig downloads under `docs/guards/`. Keep the earlier model animations under 3D originals. See [website instructions](examples/GUARDS.md#update-the-website).
+
 ### Render a Three.js example
 
-Start with the [six editable examples](examples/three/) and [Move Lab](https://decision-crafters.github.io/character-engine/#roster). Choose one of `bennu kaia anvil lotus sable renzo`. The 3D Renzo example is separate from the Sol and Tide PNG rig. Run `npm run three:render -- bennu` with local Chromium. Review `out/three/bennu/frames/0_0.png`, then the attack contact and recovery. Check the feet, ink and silhouette before proceeding to other fighters. Use `npm run three:pack -- bennu` and inspect `out/three/bennu/report.json` for buttons and placeholder IDs.
+Start with the [six editable examples](examples/three/) and [3D originals in the Move Lab](https://decision-crafters.github.io/character-engine/?view=3d#roster). Choose one of `bennu kaia anvil lotus sable renzo`. The 3D Renzo example is separate from the Sol and Tide PNG rig. Run `npm run three:render -- bennu` with local Chromium. Review `out/three/bennu/frames/0_0.png`, then the attack contact and recovery. Check the feet, ink and silhouette before proceeding to other fighters. Use `npm run three:pack -- bennu` and inspect `out/three/bennu/report.json` for buttons and placeholder IDs.
 
 For the full roster use `npm run three`. Follow the [keyboard and CPU checks](examples/three/#in-engine-checks) for the nine attacks. Call out the 82 idle placeholders per fighter. Rebuild the site assets with `npm run three:publish-assets` only after rendering and packing all six.
 

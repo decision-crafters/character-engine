@@ -10,8 +10,8 @@
     />
     <link rel="icon" href="mark.svg" />
     <link rel="preload" href="fonts/anton.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="site.css" />
-    <script type="module" src="site.js"></script>
+    <link rel="stylesheet" href="site.css?v=guards" />
+    <script type="module" src="site.js?v=guards"></script>
   </head>
   <body>
     <header class="wrap">
@@ -35,24 +35,12 @@
             <div class="tag"><i></i> 2D fighter toolkit</div>
             <h1>Character<br /><em>Engine</em></h1>
             <p>
-              Turn layered artwork into playable fighters with OpenBone and Three.js. Try Renzo’s moves,
-              then take both fighters into Ikemen GO.
+              Explore five illustrated fighters in guard, inspect their OpenBone rigs and try Renzo’s
+              moves in the lab.
             </p>
             <div class="buttons">
-              <a class="btn" href="renzo-ikemen.zip" download
-                ><svg
-                  viewBox="0 0 24 24"
-                  width="20"
-                  height="20"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                  aria-hidden="true"
-                >
-                  <path d="M12 2v14m-6-6 6 6 6-6M3 16v5h18v-5" /></svg
-                >Download fighters</a
-              >
-              <a class="play" href="#matches"><span>▶︎</span>Watch match</a>
+              <a class="btn" href="#roster">Explore fighters ↓</a>
+              <a class="play" href="#matches"><span>▶︎</span>Watch Renzo</a>
             </div>
             <a class="guide-link" href="#artwork">Making your own fighter? <u>See the PNG guide ↓</u></a>
           </div>
@@ -74,16 +62,16 @@
             </svg>
             <div class="shadow"></div>
             <img
-              width="927"
-              height="718"
-              class="fighter"
-              src="sol.webp"
-              alt="Renzo Sol in a low stance throwing a straight punch"
+              width="526"
+              height="572"
+              class="fighter guard"
+              src="guards/bennu.png"
+              alt="Bennu in an illustrated fighting guard"
               fetchpriority="high"
             />
             <div class="select">
-              <button aria-label="Previous fighter">←</button
-              ><strong aria-live="polite">Renzo Sol</strong><button aria-label="Next fighter">→</button>
+              <button aria-label="Previous fighter">←</button><strong aria-live="polite">Bennu</strong
+              ><button aria-label="Next fighter">→</button>
             </div>
           </div>
         </div>
@@ -92,27 +80,58 @@
         <div class="wrap block">
           <div class="row">
             <h2>Move lab</h2>
-            <div class="tabs" aria-label="Fighter">
-              <button data-side="sol" aria-pressed="true">Renzo Sol</button
-              ><button data-side="tide" aria-pressed="false">Renzo Tide</button>
+            <div class="tabs" role="group" aria-label="Artwork">
+              <button data-edition="illustrated" aria-pressed="true">Illustrated</button>
+              <button data-edition="models" aria-pressed="false">3D originals</button>
             </div>
           </div>
-          <div id="roster" role="group" aria-label="Three.js fighters">
-            <button data-side="bennu" aria-pressed="false">
-              <img src="three/bennu.png" alt="" />Bennu</button
-            ><button data-side="kaia" aria-pressed="false">
-              <img src="three/kaia.png" alt="" />Kaia</button
-            ><button data-side="anvil" aria-pressed="false">
-              <img src="three/anvil.png" alt="" />Anvil</button
-            ><button data-side="lotus" aria-pressed="false">
-              <img src="three/lotus.png" alt="" />Lotus</button
-            ><button data-side="sable" aria-pressed="false">
-              <img src="three/sable.png" alt="" />Sable</button
-            ><button data-side="renzo" aria-pressed="false">
-              <img src="three/renzo.png" alt="" />Renzo 3D
+          <div id="roster" role="group" aria-label="Fighters">
+            <button data-side="bennu" aria-pressed="true">
+              <img alt="" src="guards/bennu.png" />Bennu
+            </button>
+            <button data-side="kaia" aria-pressed="false">
+              <img alt="" src="guards/kaia.png" />Kaia
+            </button>
+            <button data-side="anvil" aria-pressed="false">
+              <img alt="" src="guards/anvil.png" />Anvil
+            </button>
+            <button data-side="lotus" aria-pressed="false">
+              <img alt="" src="guards/lotus.png" />Lotus
+            </button>
+            <button data-side="sable" aria-pressed="false">
+              <img alt="" src="guards/sable.png" />Sable
+            </button>
+            <button data-side="sol" aria-pressed="false"><img alt="" src="sol.webp" />Renzo Sol</button>
+            <button data-side="tide" aria-pressed="false">
+              <img alt="" src="tide.webp" />Renzo Tide
+            </button>
+            <button data-side="renzo" aria-pressed="false" hidden>
+              <img alt="" src="three/renzo.png" />Renzo 3D
             </button>
           </div>
-          <div class="lab">
+          <div class="lab" id="guard-lab">
+            <div class="screen">
+              <div class="guard-stage">
+                <img src="guards/bennu.png" alt="Bennu in guard" />
+                <svg aria-hidden="true"></svg>
+              </div>
+            </div>
+            <div class="guard-details">
+              <div class="tag"><i></i>Illustrated guard</div>
+              <h3 aria-live="polite">Bennu</h3>
+              <p class="guard-summary"></p>
+              <button class="bones" aria-pressed="false" disabled>Show skeleton</button>
+              <div class="buttons">
+                <a class="btn" href="guards/bennu.obone" download>Download rig ↓</a>
+                <a class="manifest" href="guards/bennu.png" download>Save PNG ↓</a>
+              </div>
+              <p class="note">
+                This rig has a guard pose. Select Renzo Sol or Tide for illustrated attacks, or switch to
+                3D originals for the earlier moves.
+              </p>
+            </div>
+          </div>
+          <div class="lab" id="move-lab" hidden>
             <div class="console">
               <div class="screen">
                 <canvas width="620" height="450" aria-label="Selected pose and collision boxes"></canvas
@@ -140,9 +159,23 @@
               </p>
             </div>
           </div>
-          <div class="pack">
+          <div class="pack" id="illustrated-pack">
             <div>
-              <strong>Six Three.js fighters for Ikemen GO</strong>
+              <strong>Renzo Sol and Tide for Ikemen GO</strong>
+              <p class="note">
+                Both Renzo variants are playable. The five new guards are available as editable OpenBone
+                rigs.
+                <a
+                  href="https://github.com/decision-crafters/character-engine/blob/main/examples/GUARDS.md"
+                  >View the layered examples ↗</a
+                >
+              </p>
+            </div>
+            <a class="btn" href="renzo-ikemen.zip" download>Download Renzo ↓</a>
+          </div>
+          <div class="pack" id="models-pack" hidden>
+            <div>
+              <strong>Six original 3D fighters for Ikemen GO</strong>
               <p class="note">
                 Each example includes idle, walk and one or two attacks. The other 82 common actions
                 reuse the idle pose. <a href="three/matches.mp4">Watch the matches (21s)</a> ·

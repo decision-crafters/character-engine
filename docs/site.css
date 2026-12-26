@@ -802,7 +802,7 @@ footer {
 
 #roster {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 8px;
   margin-top: 28px;
   scroll-margin-top: 110px;
@@ -818,7 +818,6 @@ footer {
   max-width: 95%;
   margin: 0 auto 6px;
   object-fit: contain;
-  image-rendering: pixelated;
 }
 #roster button:hover,
 #roster button[aria-pressed='true'] {
@@ -852,9 +851,6 @@ footer {
   color: var(--ink);
 }
 @media (max-width: 720px) {
-  #roster {
-    grid-template-columns: repeat(3, 1fr);
-  }
   .pack {
     align-items: flex-start;
     flex-direction: column;
@@ -874,4 +870,116 @@ footer {
 }
 #fighter-prompt .buttons {
   margin-bottom: 0;
+}
+
+#lab [hidden] {
+  display: none;
+}
+.fighter.guard {
+  width: 100%;
+  height: 99%;
+  object-fit: contain;
+  top: -2%;
+  left: 0;
+}
+#roster.models {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+#roster.models img,
+.fighter.model {
+  image-rendering: pixelated;
+}
+.guard-stage {
+  position: relative;
+  aspect-ratio: 620/450;
+}
+.guard-stage img,
+.guard-stage svg {
+  position: absolute;
+  width: 94%;
+  height: 94%;
+  inset: 3%;
+  object-fit: contain;
+}
+.guard-stage svg {
+  display: none;
+  stroke: #53ecff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  filter: drop-shadow(0 1px 2px #030915);
+}
+.guard-stage .visible {
+  display: block;
+}
+.guard-stage circle {
+  stroke: var(--ink);
+  stroke-width: 2;
+  fill: var(--gold);
+}
+.guard-details h3 {
+  font-size: clamp(38px, 4vw, 60px);
+  margin: 18px 0 0 2px;
+}
+.guard-summary {
+  color: #bfcae0;
+  margin: 8px 0 18px;
+}
+.bones {
+  padding: 10px 16px;
+  color: var(--paper);
+  border: 1px solid #606678;
+}
+.bones[aria-pressed='true'],
+.bones:hover {
+  color: var(--gold);
+  border-color: var(--gold);
+}
+.guard-details .buttons {
+  flex-wrap: wrap;
+  margin: 24px 0 16px;
+}
+.guard-details .btn {
+  background: var(--gold);
+  color: var(--ink);
+}
+.guard-details .btn:hover,
+.pack .btn:hover {
+  background: var(--paper);
+}
+.guard-details .manifest:hover {
+  color: var(--gold);
+}
+@media (max-width: 800px) {
+  #roster {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    scroll-margin-top: 85px;
+  }
+  #roster.models {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #roster button {
+    font-size: 13px;
+    padding: 8px 0;
+  }
+  #roster img {
+    height: clamp(58px, 16vw, 90px);
+  }
+  .guard-details h3 {
+    margin-top: 10px;
+  }
+  .guard-details .buttons {
+    margin-top: 16px;
+  }
+}
+@media (max-width: 420px) {
+  .tabs button {
+    padding: 10px 14px;
+    font-size: 14px;
+  }
+  #roster button {
+    font-size: 11px;
+  }
+  .guard-details .manifest {
+    font-size: 13px;
+  }
 }

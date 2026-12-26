@@ -1,6 +1,6 @@
 # Six Three.js fighters
 
-[Inspect the poses and boxes](https://decision-crafters.github.io/character-engine/#roster) · [Watch three Ikemen GO match excerpts](https://decision-crafters.github.io/character-engine/three/matches.mp4) · [Download the six fighters](https://decision-crafters.github.io/character-engine/three/three-fighters.zip)
+[Inspect the poses and boxes](https://decision-crafters.github.io/character-engine/?view=3d#roster) · [Watch three Ikemen GO match excerpts](https://decision-crafters.github.io/character-engine/three/matches.mp4) · [Download the six fighters](https://decision-crafters.github.io/character-engine/three/three-fighters.zip)
 
 These editable examples share a skinned GLB. Each fighter has a costume, palette, camera and bone keyframes under [fighters](https://github.com/decision-crafters/character-engine/tree/main/examples/three/fighters). Renzo 3D is the original mesh version. Sol and Tide use a separate layered PNG rig.
 

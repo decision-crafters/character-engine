@@ -12,11 +12,13 @@ Create an editable OpenBone rig from layered PNG artwork, check a motion against
 
 ## Review five layered OpenBone guards
 
+[Inspect the illustrated roster](https://decision-crafters.github.io/character-engine/#roster) in the Move Lab. Select **Show skeleton** to see the joints or download a transparent PNG and an editable rig.
+
 Run `npm run guards` to build Bennu, Kaia, Anvil, Lotus and Sable from their own illustrated PNG layers. Use `npm run guards -- kaia` for one fighter. These are setup poses for review. [Compare the original models with the new guards and inspect the rigs](examples/GUARDS.md).
 
 ## Try the six Three.js fighters
 
-[Browse the roster](https://decision-crafters.github.io/character-engine/#roster) · [Watch the matches](docs/three/matches.mp4) · [Download the Ikemen GO pack](docs/three/three-fighters.zip)
+[Browse the 3D originals](https://decision-crafters.github.io/character-engine/?view=3d#roster) · [Watch the matches](docs/three/matches.mp4) · [Download the Ikemen GO pack](docs/three/three-fighters.zip)
 
 Bennu, Kaia, Anvil, Lotus, Sable and Renzo 3D use an included skinned model and editable bone keyframes. Run `npm run three` after setup to render and pack all six. These examples cover idle, walk and nine attacks across the roster. Each fighter uses idle for 82 other common actions. [See setup, controls, source and tests](examples/three/).
 

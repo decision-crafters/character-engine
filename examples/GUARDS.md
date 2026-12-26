@@ -28,6 +28,12 @@ npm run engine -- rig examples/bennu/character.json --out out/guards/bennu
 npm run engine -- render out/guards/bennu/guard.obone --frame 0 --out out/guards/bennu
 ```
 
+## Update the website
+
+The [Move Lab](https://decision-crafters.github.io/character-engine/#roster) and homepage share a selection. Select **Illustrated** for the five guard poses and the two animated Renzo variants. The **3D originals** tab keeps the earlier moves and game pack separate. Link directly to a guard with [`?fighter=lotus#roster`](https://decision-crafters.github.io/character-engine/?fighter=lotus#roster).
+
+Run `npm run guards:publish-assets` after editing the illustrated rigs. Use `npm run guards:publish-assets -- lotus` for a single fighter. This runs the renderer and writes frame zero, the skeleton overlay coordinates and a self-contained OpenBone file to `docs/guards/`. Check the results with `npm test` and commit the three files per fighter so Pages deploys them with the site.
+
 ## Joint placement
 
 An optional layer field `bone` specifies `[jointX, jointY, tipX, tipY]` in full artboard units from the top left. For a forearm, place the joint at the elbow and the tip at the wrist. Positions use the same units as layer placement, so divide source pixels by density once. Give every layer a nonzero segment to use forward kinematics with explicit joints. Configure `parents` separately to control which parts move together. Omitting `bone` on all layers keeps the existing automatic joint and leg IK inference.
