@@ -2,11 +2,13 @@
 
 Create an editable OpenBone rig from layered PNG artwork, check a motion against its key poses, and render transparent frames with Three.js. The first example builds Renzo’s lead jab from 24 layers. The same sequence feeds an AnimSpec sprite sheet and an optional Three-Fighter export.
 
-![Renzo throwing a left jab and returning to guard on a rooftop](docs/renzo.gif)
+[![Sol and Tide meet in a rooftop fight at sunset](docs/rooftop.jpg)](https://raw.githubusercontent.com/decision-crafters/character-engine/main/docs/rooftop.mp4)
+
+[Watch the full round](https://raw.githubusercontent.com/decision-crafters/character-engine/main/docs/rooftop.mp4) · [Fight choreography](examples/renzo/fight/round.mjs) · [Render on GitHub](https://github.com/decision-crafters/character-engine/actions/workflows/character.yml)
 
 ## Try it
 
-On GitHub, open **Actions → Character review → Run workflow**. The default run produces a contact frame and the editable rigs. Select **Render the full jab** for the videos, GIF and AnimSpec pack. Download the **renzo-review** artifact from the completed run.
+On GitHub, open **Actions → Character review → Run workflow**. The default run produces a contact frame and the editable rigs. Select **Render the full rooftop fight** for the 1080p round or **Render the full jab** for the jab videos, GIF and AnimSpec pack. Download the **renzo-review** artifact from the completed run.
 
 For local use, install Node.js 24, Chromium or Chrome, and FFmpeg with libx264. Point `CHROMIUM` at the browser executable if it is outside the standard Linux paths. Alternatively run `npx --no-install playwright-core install chromium` after installing the packages.
 
@@ -27,6 +29,26 @@ Inspect `out/contact/0030.png` before generating the full sequence. To render th
 | `jab.mp4`, `slow.mp4`, `jab.gif` | Four real-time loops, one quarter-speed pass and an animated preview |
 | `animspec/` | AnimSpec character pack with a 9 × 10 sheet |
 
+## Sol vs. Tide
+
+Run `npm run fight` after setup. Sol and Tide use the same Renzo rig with different palettes. OpenBone and Three.js generate their poses. The compositor places both fighters on the rooftop and adds shadows, sparks, projectiles, health bars and original sound effects. The result is a choreographed mirror match. The attacks and damage are scripted for this video. The playable Three-Fighter sample still contains only the guard and jab.
+
+| Fighter | Special moves |
+| --- | --- |
+| Sol | Blaze Step closes the gap, Sun Flare contests a projectile and Solar Rise launches the opponent. |
+| Tide | Tide Shot travels across the stage, Flash Step counters at close range and Riptide drives upward. |
+
+The 22.55-second round includes a parry, a jump over a low shot, a projectile clash and a knockout. The full render produces these files.
+
+| Output under `out/` | Contents |
+| --- | --- |
+| `fight/rooftop.mp4` | 1,353 frames at 1920 × 1080, 60 fps, with 48 kHz audio |
+| `fight/contact.png` | Launcher contact frame |
+| `fight/timeline.json` | Simulation ticks, output frames, impacts, specials and final health |
+| `combo/renzo.obone`, `fight/reactions.obone` | Editable attack and reaction poses in two separate clips |
+
+For timing edits, change [round.mjs](examples/renzo/fight/round.mjs) and run `npm run fight:video` to reuse the existing pose frames. Run the full build again after changing rigging, pose animation or artwork. The reaction clip holds separate ranges for recoil (0–32), charge (33–64), jump (65–100), fall (101–150) and victory (151–180). The compositor samples those ranges independently.
+
 ## Renzo’s full combo
 
 Run `npm run combo` locally after setup. This builds a separate 5.4-second OpenBone clip, samples its geometry at 120 Hz, then renders 324 frames at 60 fps. The first jab retains the approved contact pose after a 56-pixel step forward.
@@ -41,6 +63,10 @@ Run `npm run combo` locally after setup. This builds a separate 5.4-second OpenB
 | 223–323 | Land, step back and return to guard |
 
 Open `out/combo/renzo-combo.mp4` at full speed or `out/combo/renzo-slow.mp4` at one-third speed. The GIF loops. The editable `renzo.obone` and transparent PNGs under `frames/` omit the rooftop, shadows, dust and streaks. The last pose in `motion.json` is the extra loop boundary for validation. The sequence is a solo animation for review and does not modify the jab demo or the Three-Fighter export.
+
+### Original jab study
+
+![Renzo throwing a left jab and returning to guard on a rooftop](docs/renzo.gif)
 
 ## Bring your own artwork
 

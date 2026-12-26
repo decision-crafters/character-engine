@@ -6,6 +6,10 @@ on:
   pull_request:
   workflow_dispatch:
     inputs:
+      fight:
+        description: Render the full rooftop fight with specials and sound effects
+        type: boolean
+        default: false
       full:
         description: Render the full jab, videos and AnimSpec sheet
         type: boolean
@@ -36,21 +40,32 @@ jobs:
             npx --no-install playwright-core install --with-deps chromium
           fi
       - name: Render contact pose
-        if: ${{ !inputs.full }}
+        if: ${{ !inputs.full && !inputs.fight }}
         run: npm run preview
-      - name: Render full clip
-        if: ${{ inputs.full }}
+      - name: Prepare video tools
+        if: ${{ inputs.full || inputs.fight }}
         run: |
           if ! command -v ffmpeg >/dev/null; then
             sudo apt-get update
             sudo apt-get install -y ffmpeg
           fi
-          npm run demo
+      - name: Render full jab
+        if: ${{ inputs.full }}
+        run: npm run demo
+      - name: Render fight
+        if: ${{ inputs.fight }}
+        run: npm run fight
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: renzo-review
           retention-days: 7
           path: |
+            out/fight/rooftop.mp4
+            out/fight/contact.png
+            out/fight/timeline.json
+            out/fight/reactions.obone
+            out/combo/renzo.obone
+            out/combo/motion.json
             out/renzo/
             out/contact/
             out/animspec/

@@ -12,3 +12,7 @@ Use a checkout with Node.js 24 and run commands from its root. Read README.md fo
 3. Render one guard or requested pose. Use the approved image beside it at the same scale, including a game-size view when appropriate. If the user wants review after each render, stop and wait for feedback.
 4. For motion, use an authored OpenBone clip. The Renzo example demonstrates contact deformation, timing and motion checks. Check foot placement, joint continuity, silhouette and loop boundaries. For a new character supply a compatible clip before attempting a full sequence.
 5. Export the requested formats. Keep generated media in out/. Run the Three-Fighter integration only with a trusted checkout. Distinguish package validation from an in-game test.
+
+## Reviewing the rooftop round
+
+Run `npm run combo` for the solo sequence or `npm run fight` for the full mirror match. Use `npm run fight:video` after a full build to revise the choreography without repeating the WebGL captures. Review both guard and hit frames, the clearance of the low shot, the projectile clash, the knockout landing and the winner pose. Check the encoded duration against the output clock in `out/fight/timeline.json`. Damage and special moves belong to the scripted round. Verify game exports separately.

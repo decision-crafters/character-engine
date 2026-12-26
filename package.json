@@ -14,9 +14,12 @@
     "test": "npm run check && node --test --test-isolation=none tests/*.test.ts tests/*.test.mjs",
     "preview": "npm run build && node src/cli.ts render out/renzo/jab.obone --frame 30 --out out/contact",
     "demo": "npm run build && node src/cli.ts render out/renzo/jab.obone --scale 3 --out out/sequence && node examples/renzo/video.mjs && node src/cli.ts pack out/sequence --id jab",
-    "combo": "node examples/renzo/build-combo.mjs && node src/cli.ts render out/combo/renzo.obone --scale 2 --out out/combo/frames && node examples/renzo/combo-video.mjs",
-    "format": "prettier --write src examples/renzo/*.mjs tests",
-    "fighter": "node examples/renzo/fighter.mjs"
+    "combo": "npm run combo:frames && node examples/renzo/combo-video.mjs",
+    "format": "prettier --write src examples/renzo tests --ignore-unknown",
+    "fighter": "node examples/renzo/fighter.mjs",
+    "combo:frames": "node examples/renzo/build-combo.mjs && node src/cli.ts render out/combo/renzo.obone --scale 2 --out out/combo/frames",
+    "fight": "npm run combo:frames && node examples/renzo/fight/reactions.mjs && npm run fight:video",
+    "fight:video": "node examples/renzo/fight/video.mjs && node examples/renzo/fight/verify.mjs"
   },
   "dependencies": {
     "@napi-rs/canvas": "1.0.11",
