@@ -1,6 +1,7 @@
-// Original twilight practice rooftop. Static so the only motion is the character.
+// Original twilight practice rooftop.
+
 import { createCanvas } from '@napi-rs/canvas';
-import fs from 'node:fs';
+
 const w = 1920,
   h = 1080,
   c = createCanvas(w, h),
@@ -153,10 +154,12 @@ for (let y of [855, 893, 946, 1035]) {
   rect('#efc2bd4a', 0, y + 3, w, 2);
 }
 rect('#8780b326', 0, 0, w, 1080);
-oval('#2a204879', 830, 959, 520, 32);
-oval('#221c3d70', 848, 955, 463, 18);
-for (let x of [468, 1189]) {
-  oval('#15152db0', x, 956, 136, 12);
-  oval('#17172fbb', x, 955, 107, 6);
+export const rooftop = c;
+export function jabShadows() {
+  oval('#2a204879', 830, 959, 520, 32);
+  oval('#221c3d70', 848, 955, 463, 18);
+  for (let x of [468, 1189]) {
+    oval('#15152db0', x, 956, 136, 12);
+    oval('#17172fbb', x, 955, 107, 6);
+  }
 }
-fs.writeFileSync('out/rooftop.png', c.toBuffer('image/png'));

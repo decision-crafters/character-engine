@@ -1,10 +1,10 @@
 import { setupWorld, localFromWorld, multiply, invert } from '@openbone/core';
 import { OpenBoneInstance } from '@openbone/runtime';
 
-export function leadJab(guard, punch) {
+export function leadJab(guard, punch, sequence) {
   const doc = structuredClone(guard);
   const FPS = 60,
-    N = 90;
+    N = sequence?.frames ?? 90;
   Object.assign(doc, { name: 'Renzo · Lead jab', fps: FPS, width: punch.width });
   const rest = setupWorld(guard),
     hit = setupWorld(punch);
@@ -51,6 +51,10 @@ export function leadJab(guard, punch) {
     meshes.push({ slot, key, start, end });
   }
   const clip = { id: 'jab01', name: 'Lead jab', duration: N / FPS, timelines: [], events: [] };
+  if (sequence) {
+    Object.assign(doc, sequence.page);
+    Object.assign(clip, { id: sequence.id, name: sequence.name });
+  }
   doc.animations = [clip];
   const tracks = new Map();
   function put(opts, f, value) {
@@ -81,14 +85,16 @@ export function leadJab(guard, punch) {
   // Chamber, sharp drive, hold on contact, then recoil and settle.
   // The wrist leads the return. The sash swings past the torso on the follow-through.
   for (let f = 0; f <= N; f++) {
-    const C = (...p) => curve(f, p);
+    // Sample the approved jab on the sequence clock, including both returns.
+    const j = sequence ? sequence.jabTime(f) : f;
+    const C = (...p) => curve(j, p);
     const reach = C([0, 0], [20, 0], [30, 1], [34, 1], [49, 0]);
     const lean = C([0, 0], [10, 0], [18, -0.16], [30, 1], [34, 1], [52, -0.055], [66, 0]);
     const load = C([0, 0], [10, 0], [19, 1], [28, 0], [40, 0], [50, 0.36], [61, 0]);
     const breath = C([0, 0], [9, -1.8], [19, 0], [50, 0], [64, -2.7], [78, 1.4], [90, 0]);
     const dx = -2.8 * load,
       dy = breath + 4.1 * load;
-    const returnStroke = f > 34;
+    const returnStroke = j > 34;
     const arc = 4 * reach * (1 - reach);
     const leadX = 127 * reach + dx - 8 * load;
     const leadY = -11 * reach + dy + 1.8 * load + arc * (returnStroke ? 2.0 : -7.5);
@@ -182,13 +188,26 @@ export function leadJab(guard, punch) {
         );
       }
       direct.set(slot.bone, m);
-      if (f === 0 || f === N || (f >= 20 && f <= 49))
+      if (f === 0 || f === N || (j >= 20 && j <= 49))
         put(
           { target: 'deform', id: slot.id, attachment: key, property: 'offsets' },
           f,
           start.vertices.map((v, j) => (end.vertices[j] - v) * t),
         );
     }
+    sequence?.pose(f, {
+      set,
+      pivot,
+      unit,
+      lean,
+      load,
+      dx,
+      dy,
+      adjust(name, delta) {
+        const id = byName(name).id;
+        direct.set(id, multiply(delta, direct.get(id) ?? rest.get(id)));
+      },
+    });
     const world = new Map();
     for (const b of doc.skeleton.bones) {
       const parent = world.get(b.parent) || unit;
@@ -198,7 +217,8 @@ export function leadJab(guard, punch) {
         b.id,
         current ?? multiply(parent, multiply(invert(rest.get(b.parent) ?? unit), rest.get(b.id))),
       );
-      if (!current) continue;
+      // Later overrides need explicit inherited keys before their first frame.
+      if (!current && !(sequence && ['hand_r', 'deltoid'].includes(b.name))) continue;
       for (const prop of ['x', 'y', 'rotation', 'scaleX', 'scaleY', 'shearY'])
         put({ target: 'bone', id: b.id, property: prop }, f, local[prop]);
     }

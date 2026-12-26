@@ -1,6 +1,8 @@
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
-import './stage.mjs';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { rooftop, jabShadows } from './stage.mjs';
+jabShadows();
+writeFileSync('out/rooftop.png', rooftop.toBuffer('image/png'));
 const { frames, fps, indices } = JSON.parse(readFileSync('out/sequence/sequence.json'));
 if (frames !== 90 || fps !== 60 || indices.length !== frames)
   throw Error('Expected the full 90-frame jab');

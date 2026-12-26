@@ -2,7 +2,7 @@ import { validate } from '@openbone/core';
 import { OpenBoneInstance } from '@openbone/runtime';
 import { loadImage, createCanvas } from '@napi-rs/canvas';
 import assert from 'node:assert/strict';
-export async function checkJab(initial, contact, animation) {
+export async function checkJab(initial, contact, animation, sequence) {
   const gd = new OpenBoneInstance(initial),
     pn = new OpenBoneInstance(contact),
     anim = new OpenBoneInstance(animation);
@@ -10,8 +10,19 @@ export async function checkJab(initial, contact, animation) {
     punch = pn.drawList(),
     errors = validate(anim.doc);
   const groups = ['chest', 'upperArmLeft', 'bicepsLeft', 'wrapLeft', 'fistLeft'];
+  const frames = sequence?.frames ?? 90;
+  const links = groups.slice(1).map((g, i) => [groups[i], g]);
+  if (sequence)
+    links.push(
+      ['chest', 'deltoid'],
+      ['deltoid', 'upperArmRight'],
+      ['upperArmRight', 'wrapRight'],
+      ['wrapRight', 'fistRight'],
+      ['trouserLeft', 'bootLeft'],
+      ['trouserRight', 'bootRight'],
+    );
   const tex = {};
-  for (const g of groups) {
+  for (const g of new Set(links.flat())) {
     const src = guard.find((i) => i.image.id === 'tex_' + g).image;
     const im = await loadImage(src.src),
       ctx = createCanvas(im.width, im.height).getContext('2d');
@@ -20,15 +31,18 @@ export async function checkJab(initial, contact, animation) {
   }
   const report = {
     errors,
-    frames: 90,
-    samples: 181,
+    frames,
+    samples: frames * 2 + 1,
     inversions: 0,
     bootDrift: 0,
+    subframeDrift: 0,
+    minMargin: Infinity,
     guardError: 0,
     hitError: 0,
     seamError: 0,
-    minSharedPixels: Array(4).fill(1e6),
-    maxSharedPixels: [0, 0, 0, 0],
+    minSharedPixels: Array(links.length).fill(1e6),
+    maxSharedPixels: Array(links.length).fill(0),
+    links,
   };
   function validateTri(item) {
     const uv = item.uvs,
@@ -69,20 +83,28 @@ export async function checkJab(initial, contact, animation) {
     }
     return mask;
   }
-  anim.play('Lead jab', false);
+  anim.play(sequence?.name ?? 'Lead jab', false);
   const poses = [];
-  for (let frame = 0; frame <= 90; frame += 0.5) {
+  for (let frame = 0; frame <= frames; frame += 0.5) {
     anim.advance(frame === 0 ? 0 : 1 / 120);
     const items = anim.drawList(),
       m = {};
     assert.equal(items.length, 24);
+    const feet = sequence?.motion(frame);
+    const atHit = frame === (sequence ? 49 : 30);
     for (const [j, item] of items.entries()) {
       const name = item.image.id.slice(4);
       m[name] = validateTri(item);
-      const ref = frame === 30 ? punch[j] : guard[j];
-      const test =
-        frame === 30 ? 'hitError' : frame === 0 ? 'guardError' : frame === 90 ? 'seamError' : '';
-      if (test || name.startsWith('boot')) {
+      for (let k = 0; k < item.vertices.length; k += 2) {
+        const x = animation.originX + item.vertices[k],
+          y = animation.originY - item.vertices[k + 1];
+        report.minMargin = Math.min(report.minMargin, x, y, animation.width - x, animation.height - y);
+      }
+      const ref = atHit ? punch[j] : guard[j];
+      const test = atHit ? 'hitError' : frame === 0 ? 'guardError' : frame === frames ? 'seamError' : '';
+      const foot = feet?.[name === 'bootLeft' ? 'left' : 'right'];
+      const planted = name.startsWith('boot') && (!foot || foot.lift === 0);
+      if (test || planted) {
         for (let k = 0; k < item.vertices.length; k++) {
           const a = k - (k % 2),
             offset = k % 2;
@@ -92,18 +114,31 @@ export async function checkJab(initial, contact, animation) {
               : ref.vertices[offset] +
                 item.uvs[a] * (ref.vertices[2 + offset] - ref.vertices[offset]) +
                 item.uvs[a + 1] * (ref.vertices[6 + offset] - ref.vertices[offset]);
-          const d = Math.abs(base - item.vertices[k]);
+          const delta = offset === 0 ? (atHit && feet ? 56 : planted && foot ? foot.x : 0) : 0;
+          const d = Math.abs(base + delta - item.vertices[k]);
           if (test) report[test] = Math.max(d, report[test]);
-          if (name.startsWith('boot')) report.bootDrift = Math.max(d, report.bootDrift);
+          if (planted) {
+            const key = sequence && !Number.isInteger(frame) ? 'subframeDrift' : 'bootDrift';
+            report[key] = Math.max(d, report[key]);
+          }
         }
       }
     }
-    for (let j = 0; j < 4; j++) {
-      const n = m[groups[j]].intersection(m[groups[j + 1]]).size;
+    for (let j = 0; j < links.length; j++) {
+      const n = m[links[j][0]].intersection(m[links[j][1]]).size;
       report.minSharedPixels[j] = Math.min(report.minSharedPixels[j], n);
       report.maxSharedPixels[j] = Math.max(report.maxSharedPixels[j], n);
     }
     if (Number.isInteger(frame)) {
+      if (sequence) {
+        const centers = {};
+        for (const part of ['fistLeft', 'fistRight', 'bootLeft', 'bootRight', 'belt']) {
+          const v = items.find((i) => i.image.id === 'tex_' + part).vertices;
+          centers[part] = [animation.originX + (v[0] + v[4]) / 2, animation.originY - (v[1] + v[5]) / 2];
+        }
+        poses.push(centers);
+        continue;
+      }
       const fist = items.find((i) => i.image.id === 'tex_fistLeft').vertices;
       poses.push([frame, 201 + (fist[0] + fist[4]) * 0.5, 196 - (fist[1] + fist[5]) * 0.5]);
     }
@@ -111,11 +146,14 @@ export async function checkJab(initial, contact, animation) {
   assert(
     !errors.length &&
       !report.inversions &&
+      report.minMargin > 0 &&
       report.bootDrift < 0.01 &&
+      report.subframeDrift < 0.05 &&
       report.minSharedPixels.every((x) => x > 5) &&
       report.hitError < 0.01 &&
       report.guardError < 0.01 &&
       report.seamError < 0.01,
+    JSON.stringify(report),
   );
   return { report, poses };
 }

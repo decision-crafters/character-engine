@@ -27,6 +27,21 @@ Inspect `out/contact/0030.png` before generating the full sequence. To render th
 | `jab.mp4`, `slow.mp4`, `jab.gif` | Four real-time loops, one quarter-speed pass and an animated preview |
 | `animspec/` | AnimSpec character pack with a 9 × 10 sheet |
 
+## Renzo’s full combo
+
+Run `npm run combo` locally after setup. This builds a separate 5.4-second OpenBone clip, samples its geometry at 120 Hz, then renders 324 frames at 60 fps. The first jab retains the approved contact pose after a 56-pixel step forward.
+
+| Frame | Motion |
+| --- | --- |
+| 0–58 | Settle, step in and jab |
+| 59–88 | Rear cross and recoil |
+| 89–134 | High cover and slip |
+| 135–174 | Step to the body jab |
+| 175–222 | Load and launch the rising uppercut |
+| 223–323 | Land, step back and return to guard |
+
+Open `out/combo/renzo-combo.mp4` at full speed or `out/combo/renzo-slow.mp4` at one-third speed. The GIF loops. The editable `renzo.obone` and transparent PNGs under `frames/` omit the rooftop, shadows, dust and streaks. The last pose in `motion.json` is the extra loop boundary for validation. The sequence is a solo animation for review and does not modify the jab demo or the Three-Fighter export.
+
 ## Bring your own artwork
 
 Start with transparent PNG layers at a common pixel density. Copy [the example manifest](examples/renzo/character.json) and replace its layer entries. Each layer needs a unique id, a human-readable name, a relative PNG path, and its top-left x and y in artboard units. Order layers from back to front. A density of 4 means four source pixels per artboard unit. The origin for layer placement is the top left.

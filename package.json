@@ -11,9 +11,10 @@
     "engine": "node src/cli.ts",
     "build": "node examples/renzo/build.mjs",
     "check": "tsc --noEmit",
-    "test": "npm run check && node --test --test-isolation=none tests/*.test.ts",
+    "test": "npm run check && node --test --test-isolation=none tests/*.test.ts tests/*.test.mjs",
     "preview": "npm run build && node src/cli.ts render out/renzo/jab.obone --frame 30 --out out/contact",
     "demo": "npm run build && node src/cli.ts render out/renzo/jab.obone --scale 3 --out out/sequence && node examples/renzo/video.mjs && node src/cli.ts pack out/sequence --id jab",
+    "combo": "node examples/renzo/build-combo.mjs && node src/cli.ts render out/combo/renzo.obone --scale 2 --out out/combo/frames && node examples/renzo/combo-video.mjs",
     "format": "prettier --write src examples/renzo/*.mjs tests",
     "fighter": "node examples/renzo/fighter.mjs"
   },
