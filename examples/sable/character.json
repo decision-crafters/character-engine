@@ -1,0 +1,289 @@
+{
+  "name": "Sable",
+  "width": 466,
+  "height": 378,
+  "density": 1,
+  "layers": [
+    {
+      "id": "scarfTrail",
+      "name": "scarfTrail",
+      "file": "layers/scarfTrail.png",
+      "x": 16,
+      "y": 25,
+      "bone": [
+        270,
+        95,
+        69,
+        52
+      ]
+    },
+    {
+      "id": "scarfLower",
+      "name": "scarfLower",
+      "file": "layers/scarfLower.png",
+      "x": 22,
+      "y": 62,
+      "bone": [
+        255,
+        99,
+        71,
+        150
+      ]
+    },
+    {
+      "id": "sash",
+      "name": "sash",
+      "file": "layers/sash.png",
+      "x": 67,
+      "y": 175,
+      "bone": [
+        199,
+        187,
+        90,
+        221
+      ]
+    },
+    {
+      "id": "upperArmLeft",
+      "name": "left upper arm",
+      "file": "layers/upperArmLeft.png",
+      "x": 258,
+      "y": 96,
+      "bone": [
+        278,
+        106,
+        342,
+        163
+      ]
+    },
+    {
+      "id": "wrapLeft",
+      "name": "left forearm",
+      "file": "layers/wrapLeft.png",
+      "x": 332,
+      "y": 135,
+      "bone": [
+        342,
+        163,
+        368,
+        124
+      ]
+    },
+    {
+      "id": "fistLeft",
+      "name": "left hand",
+      "file": "layers/fistLeft.png",
+      "x": 338,
+      "y": 93,
+      "bone": [
+        368,
+        124,
+        370,
+        101
+      ]
+    },
+    {
+      "id": "bootLeft",
+      "name": "left foot",
+      "file": "layers/bootLeft.png",
+      "x": 361,
+      "y": 323,
+      "bone": [
+        384,
+        329,
+        429,
+        355
+      ]
+    },
+    {
+      "id": "shinLeft",
+      "name": "left shin",
+      "file": "layers/shinLeft.png",
+      "x": 342,
+      "y": 270,
+      "bone": [
+        357,
+        273,
+        384,
+        329
+      ]
+    },
+    {
+      "id": "trouserLeft",
+      "name": "left thigh",
+      "file": "layers/trouserLeft.png",
+      "x": 172,
+      "y": 186,
+      "bone": [
+        236,
+        224,
+        357,
+        273
+      ]
+    },
+    {
+      "id": "bootRight",
+      "name": "right foot",
+      "file": "layers/bootRight.png",
+      "x": 31,
+      "y": 326,
+      "bone": [
+        63,
+        333,
+        78,
+        360
+      ]
+    },
+    {
+      "id": "shinRight",
+      "name": "right shin",
+      "file": "layers/shinRight.png",
+      "x": 47,
+      "y": 283,
+      "bone": [
+        118,
+        297,
+        63,
+        333
+      ]
+    },
+    {
+      "id": "trouserRight",
+      "name": "right thigh",
+      "file": "layers/trouserRight.png",
+      "x": 92,
+      "y": 187,
+      "bone": [
+        201,
+        229,
+        118,
+        297
+      ]
+    },
+    {
+      "id": "hips",
+      "name": "hips",
+      "file": "layers/hips.png",
+      "x": 148,
+      "y": 171,
+      "bone": [
+        219,
+        193,
+        217,
+        227
+      ]
+    },
+    {
+      "id": "chest",
+      "name": "torso",
+      "file": "layers/chest.png",
+      "x": 174,
+      "y": 62,
+      "bone": [
+        223,
+        192,
+        243,
+        81
+      ]
+    },
+    {
+      "id": "belt",
+      "name": "belt",
+      "file": "layers/belt.png",
+      "x": 174,
+      "y": 164,
+      "bone": [
+        218,
+        187,
+        233,
+        188
+      ]
+    },
+    {
+      "id": "head",
+      "name": "head",
+      "file": "layers/head.png",
+      "x": 245,
+      "y": 12,
+      "bone": [
+        288,
+        91,
+        319,
+        54
+      ]
+    },
+    {
+      "id": "scarf",
+      "name": "scarf",
+      "file": "layers/scarf.png",
+      "x": 226,
+      "y": 55,
+      "bone": [
+        268,
+        90,
+        308,
+        113
+      ]
+    },
+    {
+      "id": "upperArmRight",
+      "name": "right upper arm",
+      "file": "layers/upperArmRight.png",
+      "x": 190,
+      "y": 80,
+      "bone": [
+        228,
+        108,
+        215,
+        165
+      ]
+    },
+    {
+      "id": "wrapRight",
+      "name": "right forearm",
+      "file": "layers/wrapRight.png",
+      "x": 195,
+      "y": 144,
+      "bone": [
+        215,
+        165,
+        296,
+        163
+      ]
+    },
+    {
+      "id": "fistRight",
+      "name": "right hand",
+      "file": "layers/fistRight.png",
+      "x": 284,
+      "y": 118,
+      "bone": [
+        296,
+        163,
+        311,
+        145
+      ]
+    }
+  ],
+  "parents": {
+    "scarfTrail": "scarf",
+    "scarfLower": "scarf",
+    "sash": "belt",
+    "upperArmLeft": "chest",
+    "wrapLeft": "upperArmLeft",
+    "fistLeft": "wrapLeft",
+    "bootLeft": "shinLeft",
+    "shinLeft": "trouserLeft",
+    "trouserLeft": "hips",
+    "bootRight": "shinRight",
+    "shinRight": "trouserRight",
+    "trouserRight": "hips",
+    "chest": "hips",
+    "belt": "hips",
+    "head": "chest",
+    "scarf": "chest",
+    "upperArmRight": "chest",
+    "wrapRight": "upperArmRight",
+    "fistRight": "wrapRight"
+  }
+}

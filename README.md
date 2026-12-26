@@ -2,11 +2,17 @@
 
 Create an editable OpenBone rig from layered PNG artwork, check a motion against its key poses, and render transparent frames with Three.js. [Open the interactive move lab](https://decision-crafters.github.io/character-engine/#lab). The first example builds Renzo’s lead jab from 24 layers. The same sequence feeds an AnimSpec sprite sheet and an optional Three-Fighter export.
 
+**Creating a fighter?** Copy the [fighter image prompt](docs/artwork/fighter-prompt.txt) into your image tool. Add a character description or attach a reference. Review one guard pose, then prepare the separate parts below.
+
 **Starting with a PNG?** [See the illustrated preparation guide](https://decision-crafters.github.io/character-engine/#artwork) or [download Renzo’s 24 transparent layers and manifest](https://raw.githubusercontent.com/decision-crafters/character-engine/main/docs/artwork/renzo-starter.zip). Each part that moves independently needs its own layer.
 
 [![Sol and Tide meet in a rooftop fight at sunset](docs/rooftop.jpg)](https://raw.githubusercontent.com/decision-crafters/character-engine/main/docs/rooftop.mp4)
 
 [Watch the full round](https://raw.githubusercontent.com/decision-crafters/character-engine/main/docs/rooftop.mp4) · [Fight choreography](examples/renzo/fight/round.mjs) · [Render on GitHub](https://github.com/decision-crafters/character-engine/actions/workflows/character.yml)
+
+## Review five layered OpenBone guards
+
+Run `npm run guards` to build Bennu, Kaia, Anvil, Lotus and Sable from their own illustrated PNG layers. Use `npm run guards -- kaia` for one fighter. These are setup poses for review. [Compare the original models with the new guards and inspect the rigs](examples/GUARDS.md).
 
 ## Try the six Three.js fighters
 

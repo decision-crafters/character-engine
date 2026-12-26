@@ -1,0 +1,7 @@
+Draw one original adult fighter in a ready guard for a side-view 2D fighting game. Follow my character description. If I supplied a reference image, preserve the face, proportions, hairstyle, outfit, colors and distinctive accessories. Fill in any unspecified details to give the fighter a clear silhouette and a recognizable fighting style.
+
+Show the whole fighter facing screen right in a three-quarter side view. Keep the camera level with minimal perspective. Stagger both feet on the same ground line, bend the knees and settle the weight between the feet. Turn the shoulders slightly and focus the eyes on an opponent to the right. Keep the lead elbow bent with the hand forward at chest height. Raise the rear hand near the jaw without covering the face. Choose open palms or fists to suit the style. Save fully extended strikes and spellcasting for later poses.
+
+Use bold ink contours, hard cel-shaded shadows and a clear silhouette at small game size. Keep both hands, elbows, knees and feet easy to distinguish. Let hair, veils, scarves and loose clothing trail clear of the joints. Leave clear space around every extremity and extra room in front of the lead hand.
+
+Return one full-body PNG with a transparent background if supported. Otherwise use a single flat color that contrasts with the fighter. Omit the floor, cast shadow, scenery, effects, text, labels, checkerboard, other poses and extra characters.

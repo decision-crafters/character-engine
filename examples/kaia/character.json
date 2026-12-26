@@ -1,0 +1,261 @@
+{
+  "name": "Kaia",
+  "width": 360,
+  "height": 432,
+  "density": 1,
+  "layers": [
+    {
+      "id": "hair",
+      "name": "hair",
+      "file": "layers/hair.png",
+      "x": 50,
+      "y": 23,
+      "bone": [
+        225,
+        93,
+        105,
+        95
+      ]
+    },
+    {
+      "id": "upperArmLeft",
+      "name": "left upper arm",
+      "file": "layers/upperArmLeft.png",
+      "x": 225,
+      "y": 150,
+      "bone": [
+        238,
+        165,
+        278,
+        226
+      ]
+    },
+    {
+      "id": "wrapLeft",
+      "name": "left forearm",
+      "file": "layers/wrapLeft.png",
+      "x": 261,
+      "y": 180,
+      "bone": [
+        278,
+        226,
+        299,
+        188
+      ]
+    },
+    {
+      "id": "fistLeft",
+      "name": "left hand",
+      "file": "layers/fistLeft.png",
+      "x": 272,
+      "y": 139,
+      "bone": [
+        299,
+        188,
+        304,
+        153
+      ]
+    },
+    {
+      "id": "bootLeft",
+      "name": "left foot",
+      "file": "layers/bootLeft.png",
+      "x": 241,
+      "y": 353,
+      "bone": [
+        270,
+        367,
+        316,
+        415
+      ]
+    },
+    {
+      "id": "shinLeft",
+      "name": "left shin",
+      "file": "layers/shinLeft.png",
+      "x": 249,
+      "y": 290,
+      "bone": [
+        282,
+        294,
+        270,
+        367
+      ]
+    },
+    {
+      "id": "trouserLeft",
+      "name": "left thigh",
+      "file": "layers/trouserLeft.png",
+      "x": 182,
+      "y": 231,
+      "bone": [
+        175,
+        255,
+        282,
+        294
+      ]
+    },
+    {
+      "id": "bootRight",
+      "name": "right foot",
+      "file": "layers/bootRight.png",
+      "x": 28,
+      "y": 341,
+      "bone": [
+        77,
+        363,
+        79,
+        417
+      ]
+    },
+    {
+      "id": "shinRight",
+      "name": "right shin",
+      "file": "layers/shinRight.png",
+      "x": 77,
+      "y": 293,
+      "bone": [
+        165,
+        305,
+        77,
+        363
+      ]
+    },
+    {
+      "id": "trouserRight",
+      "name": "right thigh",
+      "file": "layers/trouserRight.png",
+      "x": 105,
+      "y": 228,
+      "bone": [
+        137,
+        249,
+        165,
+        305
+      ]
+    },
+    {
+      "id": "hips",
+      "name": "hips",
+      "file": "layers/hips.png",
+      "x": 107,
+      "y": 203,
+      "bone": [
+        164,
+        229,
+        162,
+        267
+      ]
+    },
+    {
+      "id": "chest",
+      "name": "torso",
+      "file": "layers/chest.png",
+      "x": 152,
+      "y": 115,
+      "bone": [
+        175,
+        221,
+        219,
+        145
+      ]
+    },
+    {
+      "id": "head",
+      "name": "head",
+      "file": "layers/head.png",
+      "x": 223,
+      "y": 91,
+      "bone": [
+        238,
+        142,
+        273,
+        107
+      ]
+    },
+    {
+      "id": "crest",
+      "name": "front bangs",
+      "file": "layers/crest.png",
+      "x": 205,
+      "y": 48,
+      "bone": [
+        262,
+        94,
+        290,
+        75
+      ]
+    },
+    {
+      "id": "headband",
+      "name": "headband",
+      "file": "layers/headband.png",
+      "x": 218,
+      "y": 86,
+      "bone": [
+        228,
+        116,
+        273,
+        92
+      ]
+    },
+    {
+      "id": "upperArmRight",
+      "name": "right upper arm",
+      "file": "layers/upperArmRight.png",
+      "x": 146,
+      "y": 122,
+      "bone": [
+        195,
+        165,
+        215,
+        226
+      ]
+    },
+    {
+      "id": "wrapRight",
+      "name": "right forearm",
+      "file": "layers/wrapRight.png",
+      "x": 197,
+      "y": 178,
+      "bone": [
+        215,
+        226,
+        251,
+        201
+      ]
+    },
+    {
+      "id": "fistRight",
+      "name": "right hand",
+      "file": "layers/fistRight.png",
+      "x": 239,
+      "y": 152,
+      "bone": [
+        251,
+        201,
+        274,
+        172
+      ]
+    }
+  ],
+  "parents": {
+    "hair": "head",
+    "upperArmLeft": "chest",
+    "wrapLeft": "upperArmLeft",
+    "fistLeft": "wrapLeft",
+    "bootLeft": "shinLeft",
+    "shinLeft": "trouserLeft",
+    "trouserLeft": "hips",
+    "bootRight": "shinRight",
+    "shinRight": "trouserRight",
+    "trouserRight": "hips",
+    "chest": "hips",
+    "head": "chest",
+    "crest": "head",
+    "headband": "head",
+    "upperArmRight": "chest",
+    "wrapRight": "upperArmRight",
+    "fistRight": "wrapRight"
+  }
+}

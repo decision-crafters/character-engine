@@ -181,3 +181,35 @@ for (const b of $$('[data-part]')) {
   b.querySelector('img').addEventListener('load', refreshPart);
 }
 new ResizeObserver(refreshPart).observe(board);
+
+// Keep the image prompt identical in the guide, skill and starter archive.
+const promptGuide = $('#fighter-prompt');
+const promptText = promptGuide.querySelector('textarea');
+const copyPrompt = promptGuide.querySelector('button');
+const promptStatus = promptGuide.querySelector('[role=status]');
+async function preparePrompt() {
+  try {
+    const response = await fetch(promptGuide.querySelector('a').href);
+    if (!response.ok) throw Error('Missing prompt');
+    promptText.value = (await response.text()).trim();
+    copyPrompt.hidden = promptText.hidden = false;
+  } catch {
+    promptStatus.textContent = 'Open the plain text link to copy the prompt.';
+  }
+}
+copyPrompt.onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(promptText.value);
+    promptStatus.textContent = 'Prompt copied.';
+  } catch {
+    promptText.focus();
+    promptText.select();
+    promptStatus.textContent = 'Text selected. Use Copy on your device.';
+  }
+};
+promptText.oninput = () => {
+  promptStatus.textContent = '';
+  copyPrompt.disabled = !promptText.value.trim();
+};
+if (location.hash === '#fighter-prompt') promptGuide.open = true;
+preparePrompt();

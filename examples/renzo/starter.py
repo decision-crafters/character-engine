@@ -10,6 +10,7 @@ manifest = (example / "character.json").read_bytes()
 layers = json.loads(manifest)["layers"]
 files = {
     "character.json": manifest,
+    "fighter-prompt.txt": (art / "fighter-prompt.txt").read_bytes(),
     "START-HERE.md": (example / "START-HERE.md").read_bytes(),
     "guard.png": Path("out/png-guard/0000.png").read_bytes(),
 }
