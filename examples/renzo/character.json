@@ -1,0 +1,185 @@
+{
+  "name": "Renzo",
+  "width": 402,
+  "height": 392,
+  "density": 4,
+  "layers": [
+    {
+      "id": "tailA",
+      "name": "tailA",
+      "file": "layers/tailA.png",
+      "x": 87,
+      "y": 56
+    },
+    {
+      "id": "bootLeft",
+      "name": "left foot",
+      "file": "layers/bootLeft.png",
+      "x": 281,
+      "y": 308
+    },
+    {
+      "id": "tailB",
+      "name": "tailB",
+      "file": "layers/tailB.png",
+      "x": 79,
+      "y": 85
+    },
+    {
+      "id": "upperArmLeft",
+      "name": "left upper arm",
+      "file": "layers/upperArmLeft.png",
+      "x": 245,
+      "y": 118
+    },
+    {
+      "id": "bootRight",
+      "name": "right foot",
+      "file": "layers/bootRight.png",
+      "x": 10,
+      "y": 307
+    },
+    {
+      "id": "trouserLeft",
+      "name": "left thigh",
+      "file": "layers/trouserLeft.png",
+      "x": 159,
+      "y": 201
+    },
+    {
+      "id": "bicepsLeft",
+      "name": "bicepsLeft",
+      "file": "layers/bicepsLeft.png",
+      "x": 245,
+      "y": 142
+    },
+    {
+      "id": "wrapLeft",
+      "name": "left forearm",
+      "file": "layers/wrapLeft.png",
+      "x": 282,
+      "y": 120
+    },
+    {
+      "id": "root",
+      "name": "torso",
+      "file": "layers/root.png",
+      "x": 136,
+      "y": 87
+    },
+    {
+      "id": "trouserRight",
+      "name": "right thigh",
+      "file": "layers/trouserRight.png",
+      "x": 39,
+      "y": 199
+    },
+    {
+      "id": "chest",
+      "name": "chest",
+      "file": "layers/chest.png",
+      "x": 135,
+      "y": 92
+    },
+    {
+      "id": "fistLeft",
+      "name": "left hand",
+      "file": "layers/fistLeft.png",
+      "x": 279,
+      "y": 99
+    },
+    {
+      "id": "belt",
+      "name": "belt",
+      "file": "layers/belt.png",
+      "x": 133,
+      "y": 177
+    },
+    {
+      "id": "head",
+      "name": "head",
+      "file": "layers/head.png",
+      "x": 192,
+      "y": 74
+    },
+    {
+      "id": "crest",
+      "name": "hair",
+      "file": "layers/crest.png",
+      "x": 187,
+      "y": 12
+    },
+    {
+      "id": "sashShort",
+      "name": "sashShort",
+      "file": "layers/sashShort.png",
+      "x": 167,
+      "y": 195
+    },
+    {
+      "id": "forelock",
+      "name": "hair front",
+      "file": "layers/forelock.png",
+      "x": 248,
+      "y": 46
+    },
+    {
+      "id": "sashLong",
+      "name": "sashLong",
+      "file": "layers/sashLong.png",
+      "x": 183,
+      "y": 196
+    },
+    {
+      "id": "headband",
+      "name": "headband",
+      "file": "layers/headband.png",
+      "x": 187,
+      "y": 82
+    },
+    {
+      "id": "deltoid",
+      "name": "deltoid",
+      "file": "layers/deltoid.png",
+      "x": 144,
+      "y": 96
+    },
+    {
+      "id": "ear",
+      "name": "ear",
+      "file": "layers/ear.png",
+      "x": 228,
+      "y": 89
+    },
+    {
+      "id": "upperArmRight",
+      "name": "right upper arm",
+      "file": "layers/upperArmRight.png",
+      "x": 144,
+      "y": 127
+    },
+    {
+      "id": "wrapRight",
+      "name": "right forearm",
+      "file": "layers/wrapRight.png",
+      "x": 177,
+      "y": 141
+    },
+    {
+      "id": "fistRight",
+      "name": "right hand",
+      "file": "layers/fistRight.png",
+      "x": 215,
+      "y": 125
+    }
+  ],
+  "parents": {
+    "headband": "head",
+    "tailA": "headband",
+    "tailB": "headband",
+    "sashShort": "belt",
+    "sashLong": "belt",
+    "bicepsLeft": "upperArmLeft",
+    "deltoid": "upperArmRight"
+  }
+}

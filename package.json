@@ -1,0 +1,36 @@
+{
+  "name": "@decision-crafters/character-engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Build OpenBone rigs from layered artwork, validate motion and render sprites with Three.js",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "engine": "node src/cli.ts",
+    "build": "node examples/renzo/build.mjs",
+    "check": "tsc --noEmit",
+    "test": "npm run check && node --test --test-isolation=none tests/*.test.ts",
+    "preview": "npm run build && node src/cli.ts render out/renzo/jab.obone --frame 30 --out out/contact",
+    "demo": "npm run build && node src/cli.ts render out/renzo/jab.obone --scale 3 --out out/sequence && node examples/renzo/video.mjs && node src/cli.ts pack out/sequence --id jab",
+    "format": "prettier --write src examples/renzo/*.mjs tests",
+    "fighter": "node examples/renzo/fighter.mjs"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "1.0.11",
+    "@openbone/core": "0.6.1",
+    "@openbone/runtime": "0.6.1",
+    "@openbone/three": "0.6.1",
+    "esbuild": "0.25.12",
+    "playwright-core": "1.66.1",
+    "three": "0.184.0"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "@types/node": "24.10.1",
+    "@types/three": "0.184.0",
+    "prettier": "3.7.4",
+    "animspec": "1.0.0"
+  }
+}
