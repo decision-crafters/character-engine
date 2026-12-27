@@ -38,7 +38,7 @@ Run `npm run guards:publish-assets` after editing the illustrated rigs. Use `npm
 
 An optional layer field `bone` specifies `[jointX, jointY, tipX, tipY]` in full artboard units from the top left. For a forearm, place the joint at the elbow and the tip at the wrist. Positions use the same units as layer placement, so divide source pixels by density once. Give every layer a nonzero segment to use forward kinematics with explicit joints. Configure `parents` separately to control which parts move together. Omitting `bone` on all layers keeps the existing automatic joint and leg IK inference.
 
-These are setup poses. The tests check the joint locations and whether each forearm carries the correct hand. The original drawings hide parts of the torso and limbs. I extended the artwork under overlapping joints with simple backing colors. Wide swings may reveal edges that need more drawing. Check contact and recovery before making full clips. These rigs have no attack clips, game states or Ikemen GO export yet.
+These are setup poses. The tests check the joint locations and whether each forearm carries the correct hand. The original drawings hide parts of the torso and limbs. I extended the artwork under overlapping joints with simple backing colors. Wide swings may reveal edges that need more drawing. Check contact and recovery before making full clips. The guard files contain setup poses only. [First Light](first-light/) uses the same illustrated layers and joints to build separate playable Sable and Bennu exports.
 
 ## Artwork
 

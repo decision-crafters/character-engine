@@ -10,6 +10,10 @@ Create an editable OpenBone rig from layered PNG artwork, check a motion against
 
 [Watch the full round](https://raw.githubusercontent.com/decision-crafters/character-engine/main/docs/rooftop.mp4) · [Fight choreography](examples/renzo/fight/round.mjs) · [Render on GitHub](https://github.com/decision-crafters/character-engine/actions/workflows/character.yml)
 
+## Play First Light
+
+[Build the illustrated arcade kit](examples/first-light/) to play as Renzo Sol, Sable or Bennu in Ikemen GO. Supply your own stage background. The optional launcher supports solo play, local versus, CPU matches and a winner-advances ladder. All three fighters have six attacks each.
+
 ## Review five layered OpenBone guards
 
 [Inspect the illustrated roster](https://decision-crafters.github.io/character-engine/#roster) in the Move Lab. Select **Show skeleton** to see the joints or download a transparent PNG and an editable rig.
