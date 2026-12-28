@@ -12,7 +12,7 @@ npm test
 npm run browser:pack -- examples/the-open-door/pack.json out/kit out/open-door
 ```
 
-Choose a new output directory on each run. Pass that directory to the Story Director `game --pack` option. See the [Story Director repository](https://github.com/decision-crafters/story-director) for the companion example. Exporting a cast does not publish a game or run an engine.
+Choose a new output directory on each run. Pass that directory to the Story Director `game --pack` option. See the [Story Director repository](https://github.com/open-fighter-labs/story-director) for the companion example. Exporting a cast does not publish a game or run an engine.
 
 ## Adapt the manifest
 

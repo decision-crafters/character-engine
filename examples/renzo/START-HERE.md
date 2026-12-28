@@ -16,7 +16,7 @@ Paste the included `fighter-prompt.txt` into your image tool and add a character
 
 ## Render the example
 
-Install Node.js 24 and Chrome or Chromium. Clone [Character Engine](https://github.com/decision-crafters/character-engine), open its root and extract this ZIP there. You should have `renzo-starter/character.json` and the adjacent `layers/` folder. Run the following commands from the repository root.
+Install Node.js 24 and Chrome or Chromium. Clone [Character Engine](https://github.com/open-fighter-labs/character-engine), open its root and extract this ZIP there. You should have `renzo-starter/character.json` and the adjacent `layers/` folder. Run the following commands from the repository root.
 
 ```sh
 npm ci

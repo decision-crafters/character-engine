@@ -30,7 +30,7 @@ npm run engine -- render out/guards/bennu/guard.obone --frame 0 --out out/guards
 
 ## Update the website
 
-The [Move Lab](https://decision-crafters.github.io/character-engine/#roster) and homepage share a selection. Select **Illustrated** for the five guard poses and the two animated Renzo variants. The **3D originals** tab keeps the earlier moves and game pack separate. Link directly to a guard with [`?fighter=lotus#roster`](https://decision-crafters.github.io/character-engine/?fighter=lotus#roster).
+The [Move Lab](https://open-fighter-labs.github.io/character-engine/#roster) and homepage share a selection. Select **Illustrated** for the five guard poses and the two animated Renzo variants. The **3D originals** tab keeps the earlier moves and game pack separate. Link directly to a guard with [`?fighter=lotus#roster`](https://open-fighter-labs.github.io/character-engine/?fighter=lotus#roster).
 
 Run `npm run guards:publish-assets` after editing the illustrated rigs. Use `npm run guards:publish-assets -- lotus` for a single fighter. This runs the renderer and writes frame zero, the skeleton overlay coordinates and a self-contained OpenBone file to `docs/guards/`. Check the results with `npm test` and commit the three files per fighter so Pages deploys them with the site.
 
@@ -42,4 +42,4 @@ These are setup poses. The tests check the joint locations and whether each fore
 
 ## Artwork
 
-The transparent parts were traced from the first combat pose in the [Three-Fighter art sheets](https://github.com/decision-crafters/three-fighter/tree/87044b0d891249a5c011587cbbafe77d7f267df6/docs/art) at revision `87044b0`. Bennu uses `bennu/combat-poses.png`. The others use their names under `roster/`. [Source license](three/LICENSE).
+The transparent parts were traced from the first combat pose in the [Three-Fighter art sheets](https://github.com/open-fighter-labs/three-fighter/tree/87044b0d891249a5c011587cbbafe77d7f267df6/docs/art) at revision `87044b0`. Bennu uses `bennu/combat-poses.png`. The others use their names under `roster/`. [Source license](three/LICENSE).
