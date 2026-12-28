@@ -10,6 +10,10 @@ Create an editable OpenBone rig from layered PNG artwork, check a motion against
 
 [Watch the full round](https://raw.githubusercontent.com/decision-crafters/character-engine/main/docs/rooftop.mp4) · [Fight choreography](examples/renzo/fight/round.mjs) · [Render on GitHub](https://github.com/decision-crafters/character-engine/actions/workflows/character.yml)
 
+## Export fighters for a browser game
+
+[The Open Door](examples/the-open-door/) shows how to convert a reviewed local six-fighter Ikemen kit into a browser pack for Story Director. Run `npm run browser:pack -- examples/the-open-door/pack.json out/kit out/open-door` after setup. The repository includes the example configuration and tests. Supply your own local kit.
+
 ## Review five layered OpenBone guards
 
 [Inspect the illustrated roster](https://decision-crafters.github.io/character-engine/#roster) in the Move Lab. Select **Show skeleton** to see the joints or download a transparent PNG and an editable rig.
