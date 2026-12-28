@@ -1,6 +1,6 @@
 ---
 name: character-engine
-description: Create an original fighter from a brief or reference image, guide the first guard drawing, render the included Three.js fighters, prepare transparent PNG cutouts, check artwork before rendering, build and review OpenBone rigs, render individual poses and animated sprite sequences, and export AnimSpec packs or playable fighting game characters, including MUGEN 1.1 sprite and throw checks, IKEMEN GO playtests and browser packs for Story Director.
+description: Create an original fighter from a brief or reference image, guide the first guard drawing, render the included Three.js fighters, prepare transparent PNG cutouts, check artwork before rendering, build and review OpenBone rigs, render individual poses and animated sprite sequences, and export AnimSpec packs or playable fighting game characters, including MUGEN 1.1 sprite and throw checks, IKEMEN GO playtests, per-fighter Kung Fu Man benchmarks and browser packs for Story Director.
 ---
 
 # Character Engine
@@ -17,6 +17,12 @@ For every new playable fighter, target MUGEN 1.1 and IKEMEN GO unless the user r
 4. Run `npm test` and open [Throw Check](docs/throw-check.html) on the final SFF. Require 63 distinct required sprite IDs and 11 Kung Fu Throw IDs. Check anchors visually. Numbered AIR actions cannot supply missing SFF entries.
 5. Test one fighter at a time in IKEMEN GO. Use stock Kung Fu Man as P1 and the new fighter as P2. Walk to touching distance and hold forward plus Y (default P1 keyboard S). Verify action 820, every lift and release pose, fall, damage and return to control. Check stage edges and repeat on the Training Room stage if the camera clips. Record a separate clean CPU round through the result. Never change the opponent or force the winner.
 6. Provide the fighter, replay and compatibility report for review before moving to the next fighter when requested. Report native MUGEN 1.1 and Fighter Factory results separately. A sprite count, browser demo or IKEMEN GO run alone cannot establish universal compatibility.
+
+## Benchmark every new playable fighter
+
+1. Read the [shared benchmark](benchmark/README.md). Reuse or create one fighter-profile/1 per character. Preserve requested combo and power levels, a measurable hit target and the actual CNS state mappings. Treat settings as design intent. Never impose Arin’s targets on another fighter.
+2. After the separate throw test, run the preflight and ten level-8 CPU rounds against stock Kung Fu Man. Use five fights per side and capture video for review. Run verify on the evidence directory. Keep all results, including losses and draws.
+3. Review guard, recovery, specials, power-ups, combination length, warnings and camera behavior. Report missing observations separately from actual failures. Preserve the profile with the report and supply the evidence directory to Story Director. Keep qualification outside the story. At a requested checkpoint, stop for review before the next fighter.
 
 ## Hand off a browser roster to Story Director
 
