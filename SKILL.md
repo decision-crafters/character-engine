@@ -1,11 +1,21 @@
 ---
 name: character-engine
-description: Create an original fighter from a brief or reference image, guide the first guard drawing, render the included Three.js fighters, prepare transparent PNG cutouts, check artwork before rendering, build and review OpenBone rigs, render individual poses and animated sprite sequences, and export AnimSpec packs or playable fighting game characters.
+description: Create an original fighter from a brief or reference image, guide the first guard drawing, render the included Three.js fighters, prepare transparent PNG cutouts, check artwork before rendering, build and review OpenBone rigs, render individual poses and animated sprite sequences, and export AnimSpec packs or playable fighting game characters, including browser packs for Story Director.
 ---
 
 # Character Engine
 
 Use a checkout with Node.js 24 and run commands from its root. Read README.md for file formats and tool requirements. Use only trusted local artwork and scripts.
+
+## Hand off a browser roster to Story Director
+
+For a browser game with authored moves, read [The Open Door guide](examples/the-open-door/README.md) and inspect [its manifest](examples/the-open-door/pack.json). Check the requested fighter IDs against the approved rehearsal. Use the existing cast if supplied. If only artwork is available, follow the guard and motion workflow below before attempting export.
+
+1. Locate a trusted extracted kit with the matching AIR, CNS, RGBA SFF, sound cues and stage. Keep the kit in ignored storage. Check the supported subset and stop with a specific mismatch if the files are incompatible.
+2. Copy the example manifest when adapting another cast. Match move names, contact windows, counter timing and power effects to the reviewed fighter data. Inspect jumping feet, airborne contacts and reaction poses before signing off.
+3. Run `npm test` and `npm run browser:pack -- examples/the-open-door/pack.json out/kit out/open-door` for the reference cast. Substitute your manifest, kit root and a new output directory as needed.
+4. Hand off the complete `browser-fighter/1` directory to Story Director. Verify both sides of each fighter, base and powered signatures and the full matchup matrix in the browser workflow. Report the tested runtime. Native engine and browser results are separate.
+5. Keep source artwork, generated data, videos and executable downloads out of source commits. Share a local build or archive unless the user chooses a destination.
 
 ## Start a new fighter
 

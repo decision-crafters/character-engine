@@ -20,6 +20,7 @@
     "combo:frames": "node examples/renzo/build-combo.mjs && node src/cli.ts render out/combo/renzo.obone --scale 2 --out out/combo/frames",
     "fight": "npm run combo:frames && node examples/renzo/fight/reactions.mjs && npm run fight:video",
     "fight:video": "node examples/renzo/fight/video.mjs && node examples/renzo/fight/verify.mjs",
+    "browser:pack": "node src/exporters/browser/pack.mjs",
     "ikemen:pack": "node examples/renzo/ikemen/footwork.mjs && node examples/renzo/ikemen/export.mjs",
     "ikemen": "npm run combo:frames && node examples/renzo/fight/reactions.mjs && npm run ikemen:pack",
     "artwork:starter": "node src/cli.ts rig examples/renzo/character.json --out out/png-rig && node src/cli.ts render out/png-rig/guard.obone --frame 0 --scale 2 --out out/png-guard && python3 examples/renzo/starter.py",

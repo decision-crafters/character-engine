@@ -1,0 +1,67 @@
+{
+  "format": "browser-source/1",
+  "stage": "stages/open_door",
+  "sounds": "chars/od_arin/od_arin.snd",
+  "fighters": [
+    {
+      "id": "arin",
+      "base": "chars/od_arin/od_arin",
+      "name": "Arin Vale",
+      "move": "Exit Rush",
+      "power": "Second Wind",
+      "color": "#4c93ff",
+      "heal": 0,
+      "drain": 0
+    },
+    {
+      "id": "tavi",
+      "base": "chars/od_tavi/od_tavi",
+      "name": "Tavi Rook",
+      "move": "Carry Through",
+      "power": "Return Line",
+      "color": "#ff7439",
+      "heal": 0,
+      "drain": 0
+    },
+    {
+      "id": "mara",
+      "base": "chars/od_mara/od_mara",
+      "name": "Mara Quell",
+      "move": "Pulse Check",
+      "power": "Second Breath",
+      "color": "#57edbe",
+      "heal": 50,
+      "drain": 0
+    },
+    {
+      "id": "lumi",
+      "base": "chars/od_lumi/od_lumi",
+      "name": "Lumi Ash",
+      "move": "Jump Cut",
+      "power": "Second Exposure",
+      "color": "#d591ff",
+      "heal": 0,
+      "drain": 0
+    },
+    {
+      "id": "vesper",
+      "base": "chars/od_vesper/od_vesper",
+      "name": "Vesper",
+      "move": "Gilded Fault",
+      "power": "Patina Break",
+      "color": "#ffbe50",
+      "heal": 0,
+      "drain": 0
+    },
+    {
+      "id": "oren",
+      "base": "chars/od_oren/od_oren",
+      "name": "Oren Toll",
+      "move": "Offbeat",
+      "power": "Dead Air",
+      "color": "#8cbcff",
+      "heal": 0,
+      "drain": 150
+    }
+  ]
+}
