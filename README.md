@@ -10,6 +10,12 @@ Create an editable OpenBone rig from layered PNG artwork, check a motion against
 
 [Watch the full round](https://raw.githubusercontent.com/decision-crafters/character-engine/main/docs/rooftop.mp4) · [Fight choreography](examples/renzo/fight/round.mjs) · [Render on GitHub](https://github.com/decision-crafters/character-engine/actions/workflows/character.yml)
 
+## Check a MUGEN fighter
+
+[Open Throw Check on GitHub Pages](https://decision-crafters.github.io/character-engine/throw-check.html) or download [the standalone HTML file](docs/throw-check.html) and open it in a browser. Choose an extracted SFF v2 file to check the 63 required sprite IDs and the 11 used by Kung Fu Man’s throw. Files stay on your device. Review anchors and poses in game even when all IDs are present.
+
+The [MUGEN exporter](src/exporters/mugen/) adds missing entries by default and reports approximations. For a release, supply the actual pose art and anchors, use strict reaction checks, then test the fighter against an independent opponent.
+
 ## Export fighters for a browser game
 
 [The Open Door](examples/the-open-door/) shows how to convert a reviewed local six-fighter Ikemen kit into a browser pack for Story Director. Run `npm run browser:pack -- examples/the-open-door/pack.json out/kit out/open-door` after setup. The repository includes the example configuration and tests. Supply your own local kit.

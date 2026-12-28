@@ -1,11 +1,22 @@
 ---
 name: character-engine
-description: Create an original fighter from a brief or reference image, guide the first guard drawing, render the included Three.js fighters, prepare transparent PNG cutouts, check artwork before rendering, build and review OpenBone rigs, render individual poses and animated sprite sequences, and export AnimSpec packs or playable fighting game characters, including browser packs for Story Director.
+description: Create an original fighter from a brief or reference image, guide the first guard drawing, render the included Three.js fighters, prepare transparent PNG cutouts, check artwork before rendering, build and review OpenBone rigs, render individual poses and animated sprite sequences, and export AnimSpec packs or playable fighting game characters, including MUGEN 1.1 sprite and throw checks, IKEMEN GO playtests and browser packs for Story Director.
 ---
 
 # Character Engine
 
 Use a checkout with Node.js 24 and run commands from its root. Read README.md for file formats and tool requirements. Use only trusted local artwork and scripts.
+
+## Default MUGEN fighter workflow
+
+For every new playable fighter, target MUGEN 1.1 and IKEMEN GO unless the user requests another target. Keep the character independent of a particular story or roster. Follow the [exporter guide](src/exporters/mugen/README.md) and preserve original files.
+
+1. At rig setup, mark the head center, waist, and ground between the feet. Track landmarks through motion and subtract each crop offset. Save the anchors in sprite pixels. Use a ground contact point for prone art and the projected standing baseline for airborne poses.
+2. Author the 23 standard poses alongside guard, locomotion, defense, attacks, knockdown, recovery, intro and victory. Include standing high and low hits, crouching hits, falling, prone, vertical and forward throws. Review the silhouettes, joints and draw order before export. Keep both portraits and frame-level attack and hurt boxes.
+3. Use the shared exporter. It preserves supplied sprites and adds missing required keys. Any action placeholders, pose approximations or estimated anchors mean **preview only**. Replace them before release. Use `--strict-reactions` for the final indexed build or the explicit manifest command `npm run mugen:reactions` for an existing illustrated RGBA kit. Keep generated fighters and recordings outside Git.
+4. Run `npm test` and open [Throw Check](docs/throw-check.html) on the final SFF. Require 63 distinct required sprite IDs and 11 Kung Fu Throw IDs. Check anchors visually. Numbered AIR actions cannot supply missing SFF entries.
+5. Test one fighter at a time in IKEMEN GO. Use stock Kung Fu Man as P1 and the new fighter as P2. Walk to touching distance and hold forward plus Y (default P1 keyboard S). Verify action 820, every lift and release pose, fall, damage and return to control. Check stage edges and repeat on the Training Room stage if the camera clips. Record a separate clean CPU round through the result. Never change the opponent or force the winner.
+6. Provide the fighter, replay and compatibility report for review before moving to the next fighter when requested. Report native MUGEN 1.1 and Fighter Factory results separately. A sprite count, browser demo or IKEMEN GO run alone cannot establish universal compatibility.
 
 ## Hand off a browser roster to Story Director
 

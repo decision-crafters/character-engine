@@ -61,6 +61,7 @@ test('packs a local two-fighter fixture and refuses overwrites', async (t) => {
     [0, 9000].map((group) => ({
       group,
       image: group ? 1 : 0,
+      format: 12,
       w: 16,
       h: 16,
       axisX: 8,
@@ -70,11 +71,6 @@ test('packs a local two-fighter fixture and refuses overwrites', async (t) => {
     })),
     [],
   );
-  const start = file.readUInt32LE(36);
-  for (const i of [start, start + 28]) {
-    file[i + 14] = 12;
-    file[i + 15] = 32;
-  }
   for (const [ext, bytes] of Object.entries({ air, cns, sff: file, snd: sound() }))
     fs.writeFileSync(path.join(root, 'fighter.' + ext), bytes);
   const fighters = config.fighters.slice(0, 2).map((f) => ({ ...f, base: 'fighter' }));

@@ -41,10 +41,11 @@ export function validate(f: Fighter) {
         integer(s.h, 1) &&
         b.toString('hex', 0, 8) === '89504e470d0a1a0a' &&
         b[24] === 8 &&
-        b[25] === 3 &&
+        ((s.format === 12 && b[25] === 6) ||
+          ((s.format === undefined || s.format === 10) && b[25] === 3)) &&
         b.readUInt32BE(16) === s.w &&
         b.readUInt32BE(20) === s.h,
-      'Expected matching indexed PNG ' + key,
+      'Expected matching indexed or RGBA PNG ' + key,
     );
     sprites.add(key);
   }

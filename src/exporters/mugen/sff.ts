@@ -1,4 +1,4 @@
-// Minimal open SFF v2.01 writer/reader. Sprites stored as format 10 (paletted PNG), 8-bit, palettes RGBA.
+// Minimal open SFF v2.01 writer/reader. Sprites stored as format 10 (indexed) or 12 (RGBA), palettes RGBA.
 // Layout per Ikemen-GO src/image.go (SffHeader.Read, readHeaderV2, readV2, palette headers 16 bytes).
 import type { RGB } from './png.ts';
 export interface SffSprite {
@@ -9,6 +9,7 @@ export interface SffSprite {
   w: number;
   h: number;
   png: Buffer;
+  format?: 10 | 12;
   pal: number;
 }
 export interface SffPal {
@@ -44,7 +45,7 @@ export function writeSff(sprites: SffSprite[], pals: SffPal[]): Buffer {
   });
   const sprRec: Buffer[] = sprites.map((s) => {
     const pre = Buffer.alloc(4);
-    pre.writeUInt32LE(s.w * s.h);
+    pre.writeUInt32LE(s.w * s.h * (s.format === 12 ? 4 : 1));
     const d = Buffer.concat([pre, s.png]);
     const r = Buffer.alloc(28);
     r.writeUInt16LE(s.group, 0);
@@ -54,8 +55,8 @@ export function writeSff(sprites: SffSprite[], pals: SffPal[]): Buffer {
     r.writeInt16LE(s.axisX, 8);
     r.writeInt16LE(s.axisY, 10);
     r.writeUInt16LE(0, 12);
-    r[14] = 10;
-    r[15] = 8;
+    r[14] = s.format ?? 10;
+    r[15] = s.format === 12 ? 32 : 8;
     r.writeUInt32LE(lpos, 16);
     r.writeUInt32LE(d.length, 20);
     r.writeUInt16LE(s.pal, 24);

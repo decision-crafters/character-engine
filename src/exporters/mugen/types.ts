@@ -28,6 +28,7 @@ export interface Fighter {
   author: string;
   scale: number;
   sprites: SffSprite[];
+  throwAnchors?: Record<string, import('./standard.ts').Anchors>;
   palette: RGB[];
   actions: Map<number, Cel[]>;
   moves: Move[];

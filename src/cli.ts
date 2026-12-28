@@ -14,13 +14,14 @@ const { values, positionals } = parseArgs({
     frame: { type: 'string' },
     clip: { type: 'string' },
     scale: { type: 'string' },
+    'strict-reactions': { type: 'boolean' },
     help: { type: 'boolean' },
   },
 });
 const [action, input] = positionals;
 if (values.help || !input || positionals.length !== 2) {
   console.log(
-    'npm run engine -- rig character.json [--out DIR]\nnpm run engine -- render character.obone [--clip NAME] [--scale N] [--frame N] [--out DIR]\nnpm run engine -- pack SEQUENCE_DIR [--id NAME] [--out DIR]\nnpm run engine -- mugen frames.json [--id NAME] [--out DIR]',
+    'npm run engine -- rig character.json [--out DIR]\nnpm run engine -- render character.obone [--clip NAME] [--scale N] [--frame N] [--out DIR]\nnpm run engine -- pack SEQUENCE_DIR [--id NAME] [--out DIR]\nnpm run engine -- mugen frames.json [--id NAME] [--out DIR] [--strict-reactions]',
   );
   if (!values.help) process.exitCode = 1;
 } else if ((action === 'rig' || action === 'render') && path.extname(input).toLowerCase() === '.png') {
@@ -51,5 +52,12 @@ if (values.help || !input || positionals.length !== 2) {
   const { exportFighter } = await import('./exporters/mugen/index.ts');
   const { fighter, placeholders } = await fromFrames(input, values.id);
   if (placeholders.length) console.warn('Using idle placeholders for actions', placeholders.join(', '));
-  console.log(await exportFighter(fighter, values.out ?? 'out/ikemen/chars'));
+  const result = await exportFighter(
+    fighter,
+    values.out ?? 'out/ikemen/chars',
+    values['strict-reactions'],
+  );
+  if (result.reactions.approximations.length || result.reactions.estimatedAnchors.length)
+    console.warn('Preview reaction sprites. Author the listed poses and anchors before release.');
+  console.log(result);
 } else throw Error('Expected rig, pack, render or mugen');
