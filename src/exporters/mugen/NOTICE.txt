@@ -1,4 +1,4 @@
-PNG, SFF and palette routines adapted from decision-crafters/three-fighter
+PNG, SFF and palette routines adapted from open-fighter-labs/three-fighter
 13c02f9108f93432a7d236b7fc395b62049510ad, vendor/fightforge and scripts/lib.mjs
 
 Projectile sprites adapted from the same repository, revision

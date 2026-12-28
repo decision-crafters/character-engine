@@ -1,8 +1,8 @@
 # Six Three.js fighters
 
-[Inspect the poses and boxes](https://decision-crafters.github.io/character-engine/?view=3d#roster) · [Watch three Ikemen GO match excerpts](https://decision-crafters.github.io/character-engine/three/matches.mp4) · [Download the six fighters](https://decision-crafters.github.io/character-engine/three/three-fighters.zip)
+[Inspect the poses and boxes](https://open-fighter-labs.github.io/character-engine/?view=3d#roster) · [Watch three Ikemen GO match excerpts](https://open-fighter-labs.github.io/character-engine/three/matches.mp4) · [Download the six fighters](https://open-fighter-labs.github.io/character-engine/three/three-fighters.zip)
 
-These editable examples share a skinned GLB. Each fighter has a costume, palette, camera and bone keyframes under [fighters](https://github.com/decision-crafters/character-engine/tree/main/examples/three/fighters). Renzo 3D is the original mesh version. Sol and Tide use a separate layered PNG rig.
+These editable examples share a skinned GLB. Each fighter has a costume, palette, camera and bone keyframes under [fighters](https://github.com/open-fighter-labs/character-engine/tree/main/examples/three/fighters). Renzo 3D is the original mesh version. Sol and Tide use a separate layered PNG rig.
 
 ## Play in Ikemen GO
 
@@ -55,8 +55,8 @@ for pair in "bennu kaia" "lotus anvil" "sable renzo"; do
 done
 ```
 
-On [Ikemen GO 9097056](https://github.com/decision-crafters/Ikemen-GO/commit/9097056ff36da9019ab7820e0e19892372ca1078), all nine keyboard attacks dealt damage and recovered. Both rising attacks left the ground. Blue Comet spawned an independent projectile. All three CPU rounds finished. The input probe runs only on temporary game copies. Results go under `out/three/`.
+On [Ikemen GO 9097056](https://github.com/open-fighter-labs/Ikemen-GO/commit/9097056ff36da9019ab7820e0e19892372ca1078), all nine keyboard attacks dealt damage and recovered. Both rising attacks left the ground. Blue Comet spawned an independent projectile. All three CPU rounds finished. The input probe runs only on temporary game copies. Results go under `out/three/`.
 
 ## Source and changes
 
-Adapted from [Three-Fighter at 87044b0](https://github.com/decision-crafters/three-fighter/tree/87044b0d891249a5c011587cbbafe77d7f267df6) under the [MIT license](LICENSE). The shared [Quaternius Animated Human](assets/LICENSE-Quaternius-Animated-Human.txt) is CC0. The standalone renderer uses Three.js r184. Pixel shading can differ from the earlier renderer. All 564 original frame dimensions and collision boxes were preserved. Phoenix Rise now takes off on tick 6 so Bennu can connect with Kaia before rising. Blue Comet uses the lead hand position at release.
+Adapted from [Three-Fighter at 87044b0](https://github.com/open-fighter-labs/three-fighter/tree/87044b0d891249a5c011587cbbafe77d7f267df6) under the [MIT license](LICENSE). The shared [Quaternius Animated Human](assets/LICENSE-Quaternius-Animated-Human.txt) is CC0. The standalone renderer uses Three.js r184. Pixel shading can differ from the earlier renderer. All 564 original frame dimensions and collision boxes were preserved. Phoenix Rise now takes off on tick 6 so Bennu can connect with Kaia before rising. Blue Comet uses the lead hand position at release.

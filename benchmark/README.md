@@ -4,7 +4,7 @@ Test one exported fighter in ten independent, single-round IKEMEN GO matches. Bo
 
 ## Run locally
 
-Use a trusted Linux installation of the [tested IKEMEN GO fork](https://github.com/decision-crafters/Ikemen-GO/commit/9097056ff36da9019ab7820e0e19892372ca1078) with its stock debug Lua functions, Kung Fu Man, stage0 and default gameplay settings. Provide Node 24, Python 3.10+, Xvfb with displayfd support, Mesa, and FFmpeg for optional recording. Supply a self-contained character folder with a matching folder name, DEF and SFF filename. Keep generated folders outside the game and fighter directories. For example, put a separate copy of Arin under out/chars/od_arin.
+Use a trusted Linux installation of the [tested IKEMEN GO fork](https://github.com/open-fighter-labs/Ikemen-GO/commit/9097056ff36da9019ab7820e0e19892372ca1078) with its stock debug Lua functions, Kung Fu Man, stage0 and default gameplay settings. Provide Node 24, Python 3.10+, Xvfb with displayfd support, Mesa, and FFmpeg for optional recording. Supply a self-contained character folder with a matching folder name, DEF and SFF filename. Keep generated folders outside the game and fighter directories. For example, put a separate copy of Arin under out/chars/od_arin.
 
 ```sh
 npm run benchmark -- check --game ../ikemen --fighter out/chars/od_arin --profile examples/the-open-door/arin.profile.json

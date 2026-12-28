@@ -126,7 +126,7 @@ for (const side of [0, 1]) {
       {
         id: name,
         display,
-        author: 'Decision Crafters',
+        author: 'Open Fighter Labs',
         scale: 0.28,
         sprites,
         palette: colors,

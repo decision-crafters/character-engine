@@ -28,7 +28,7 @@ if (values.help || !input || positionals.length !== 2) {
   console.error(
     'A PNG is artwork. Export one transparent PNG per moving part and list the files in character.json.\n' +
       'Run npm run engine -- rig character.json first, then npm run engine -- render out/rig/guard.obone.\n' +
-      'See https://decision-crafters.github.io/character-engine/#artwork',
+      'See https://open-fighter-labs.github.io/character-engine/#artwork',
   );
   process.exitCode = 1;
 } else if (action === 'rig') {

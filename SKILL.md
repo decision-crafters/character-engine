@@ -44,7 +44,7 @@ Treat a generated PNG as a pose reference even if it has transparency. Check the
 
 ## Before rendering, identify the artwork
 
-For layered artwork, show the [PNG guide](https://decision-crafters.github.io/character-engine/#artwork) or the local [cutouts](examples/renzo/layers/) alongside the [assembled guard](docs/artwork/guard.png). Explain which input the user has and what it can do before starting a long render.
+For layered artwork, show the [PNG guide](https://open-fighter-labs.github.io/character-engine/#artwork) or the local [cutouts](examples/renzo/layers/) alongside the [assembled guard](docs/artwork/guard.png). Explain which input the user has and what it can do before starting a long render.
 
 | Input | Next step |
 | --- | --- |
@@ -59,7 +59,7 @@ For website updates to the five illustrated guards, run `npm run guards:publish-
 
 ### Render a Three.js example
 
-Start with the [six editable examples](examples/three/) and [3D originals in the Move Lab](https://decision-crafters.github.io/character-engine/?view=3d#roster). Choose one of `bennu kaia anvil lotus sable renzo`. The 3D Renzo example is separate from the Sol and Tide PNG rig. Run `npm run three:render -- bennu` with local Chromium. Review `out/three/bennu/frames/0_0.png`, then the attack contact and recovery. Check the feet, ink and silhouette before proceeding to other fighters. Use `npm run three:pack -- bennu` and inspect `out/three/bennu/report.json` for buttons and placeholder IDs.
+Start with the [six editable examples](examples/three/) and [3D originals in the Move Lab](https://open-fighter-labs.github.io/character-engine/?view=3d#roster). Choose one of `bennu kaia anvil lotus sable renzo`. The 3D Renzo example is separate from the Sol and Tide PNG rig. Run `npm run three:render -- bennu` with local Chromium. Review `out/three/bennu/frames/0_0.png`, then the attack contact and recovery. Check the feet, ink and silhouette before proceeding to other fighters. Use `npm run three:pack -- bennu` and inspect `out/three/bennu/report.json` for buttons and placeholder IDs.
 
 For the full roster use `npm run three`. Follow the [keyboard and CPU checks](examples/three/#in-engine-checks) for the nine attacks. Call out the 82 idle placeholders per fighter. Rebuild the site assets with `npm run three:publish-assets` only after rendering and packing all six.
 

@@ -1,14 +1,14 @@
 # Character Engine
 
-Create an editable OpenBone rig from layered PNG artwork, check a motion against its key poses, and render transparent frames with Three.js. [Open the interactive move lab](https://decision-crafters.github.io/character-engine/#lab). The first example builds Renzo’s lead jab from 24 layers. The same sequence feeds an AnimSpec sprite sheet and an optional Three-Fighter export.
+Create an editable OpenBone rig from layered PNG artwork, check a motion against its key poses, and render transparent frames with Three.js. [Open the interactive move lab](https://open-fighter-labs.github.io/character-engine/#lab). The first example builds Renzo’s lead jab from 24 layers. The same sequence feeds an AnimSpec sprite sheet and an optional Three-Fighter export.
 
 **Creating a fighter?** Copy the [fighter image prompt](docs/artwork/fighter-prompt.txt) into your image tool. Add a character description or attach a reference. Review one guard pose, then prepare the separate parts below.
 
-**Starting with a PNG?** [See the illustrated preparation guide](https://decision-crafters.github.io/character-engine/#artwork) or [download Renzo’s 24 transparent layers and manifest](https://raw.githubusercontent.com/decision-crafters/character-engine/main/docs/artwork/renzo-starter.zip). Each part that moves independently needs its own layer.
+**Starting with a PNG?** [See the illustrated preparation guide](https://open-fighter-labs.github.io/character-engine/#artwork) or [download Renzo’s 24 transparent layers and manifest](https://raw.githubusercontent.com/open-fighter-labs/character-engine/main/docs/artwork/renzo-starter.zip). Each part that moves independently needs its own layer.
 
-[![Sol and Tide meet in a rooftop fight at sunset](docs/rooftop.jpg)](https://raw.githubusercontent.com/decision-crafters/character-engine/main/docs/rooftop.mp4)
+[![Sol and Tide meet in a rooftop fight at sunset](docs/rooftop.jpg)](https://raw.githubusercontent.com/open-fighter-labs/character-engine/main/docs/rooftop.mp4)
 
-[Watch the full round](https://raw.githubusercontent.com/decision-crafters/character-engine/main/docs/rooftop.mp4) · [Fight choreography](examples/renzo/fight/round.mjs) · [Render on GitHub](https://github.com/decision-crafters/character-engine/actions/workflows/character.yml)
+[Watch the full round](https://raw.githubusercontent.com/open-fighter-labs/character-engine/main/docs/rooftop.mp4) · [Fight choreography](examples/renzo/fight/round.mjs) · [Render on GitHub](https://github.com/open-fighter-labs/character-engine/actions/workflows/character.yml)
 
 ## Benchmark one fighter
 
@@ -16,7 +16,7 @@ Create an editable OpenBone rig from layered PNG artwork, check a motion against
 
 ## Check a MUGEN fighter
 
-[Open Throw Check on GitHub Pages](https://decision-crafters.github.io/character-engine/throw-check.html) or download [the standalone HTML file](docs/throw-check.html) and open it in a browser. Choose an extracted SFF v2 file to check the 63 required sprite IDs and the 11 used by Kung Fu Man’s throw. Files stay on your device. Review anchors and poses in game even when all IDs are present.
+[Open Throw Check on GitHub Pages](https://open-fighter-labs.github.io/character-engine/throw-check.html) or download [the standalone HTML file](docs/throw-check.html) and open it in a browser. Choose an extracted SFF v2 file to check the 63 required sprite IDs and the 11 used by Kung Fu Man’s throw. Files stay on your device. Review anchors and poses in game even when all IDs are present.
 
 The [MUGEN exporter](src/exporters/mugen/) adds missing entries by default and reports approximations. For a release, supply the actual pose art and anchors, use strict reaction checks, then test the fighter against an independent opponent.
 
@@ -26,19 +26,19 @@ The [MUGEN exporter](src/exporters/mugen/) adds missing entries by default and r
 
 ## Review five layered OpenBone guards
 
-[Inspect the illustrated roster](https://decision-crafters.github.io/character-engine/#roster) in the Move Lab. Select **Show skeleton** to see the joints or download a transparent PNG and an editable rig.
+[Inspect the illustrated roster](https://open-fighter-labs.github.io/character-engine/#roster) in the Move Lab. Select **Show skeleton** to see the joints or download a transparent PNG and an editable rig.
 
 Run `npm run guards` to build Bennu, Kaia, Anvil, Lotus and Sable from their own illustrated PNG layers. Use `npm run guards -- kaia` for one fighter. These are setup poses for review. [Compare the original models with the new guards and inspect the rigs](examples/GUARDS.md).
 
 ## Try the six Three.js fighters
 
-[Browse the 3D originals](https://decision-crafters.github.io/character-engine/?view=3d#roster) · [Watch the matches](docs/three/matches.mp4) · [Download the Ikemen GO pack](docs/three/three-fighters.zip)
+[Browse the 3D originals](https://open-fighter-labs.github.io/character-engine/?view=3d#roster) · [Watch the matches](docs/three/matches.mp4) · [Download the Ikemen GO pack](docs/three/three-fighters.zip)
 
 Bennu, Kaia, Anvil, Lotus, Sable and Renzo 3D use an included skinned model and editable bone keyframes. Run `npm run three` after setup to render and pack all six. These examples cover idle, walk and nine attacks across the roster. Each fighter uses idle for 82 other common actions. [See setup, controls, source and tests](examples/three/).
 
 ## Play Sol vs. Tide in Ikemen GO
 
-[Download the two playable fighters](https://raw.githubusercontent.com/decision-crafters/character-engine/main/docs/renzo-ikemen.zip) · [Controls and installation](examples/renzo/ikemen/PLAY.md)
+[Download the two playable fighters](https://raw.githubusercontent.com/open-fighter-labs/character-engine/main/docs/renzo-ikemen.zip) · [Controls and installation](examples/renzo/ikemen/PLAY.md)
 
 The fighters use the rooftop artwork and motion clips. Ikemen GO handles movement, damage, blocking, projectiles and win conditions during play. The default package includes two separately selectable fighters, each with three normals, three specials and computer controls. The packs include impact and guard sounds. The stage and common effects come from the game. [Watch the Quick VS recording](docs/quick-vs.mp4).
 
@@ -59,11 +59,11 @@ SDL_AUDIODRIVER=dummy LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1280x800
 SDL_AUDIODRIVER=dummy LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1280x800x24" python3 examples/renzo/ikemen/round.py ../ikemen-install
 ```
 
-The input check copies the game assets and adds a read-only state probe to temporary fighter copies. It sends the default keyboard inputs, checks all twelve attacks for damage and recovery, tests jab → cross → dash and verifies the transition from knockout to victory. On the [Decision Crafters fork](https://github.com/decision-crafters/Ikemen-GO/commit/9097056ff36da9019ab7820e0e19892372ca1078), the victory pose appeared about two seconds after knockout. See `out/ikemen/checks.json` and `out/ikemen/smoke.log`. The downloadable packs omit the probes. The second command runs a clean CPU match, verifies the winner and writes the game log and results under `out/ikemen/`. Use `--p2 my_fighter` for a different opponent. Collision boxes follow sampled mesh landmarks with hand-tuned padding. Some actions still share poses. Balance, roster menus, native MUGEN 1.1 and Fighter Factory need further testing.
+The input check copies the game assets and adds a read-only state probe to temporary fighter copies. It sends the default keyboard inputs, checks all twelve attacks for damage and recovery, tests jab → cross → dash and verifies the transition from knockout to victory. On the [Open Fighter Labs fork](https://github.com/open-fighter-labs/Ikemen-GO/commit/9097056ff36da9019ab7820e0e19892372ca1078), the victory pose appeared about two seconds after knockout. See `out/ikemen/checks.json` and `out/ikemen/smoke.log`. The downloadable packs omit the probes. The second command runs a clean CPU match, verifies the winner and writes the game log and results under `out/ikemen/`. Use `--p2 my_fighter` for a different opponent. Collision boxes follow sampled mesh landmarks with hand-tuned padding. Some actions still share poses. Balance, roster menus, native MUGEN 1.1 and Fighter Factory need further testing.
 
 ### GitHub Pages
 
-The [Pages workflow](.github/workflows/pages.yml) publishes `docs/` from main to the [site](https://decision-crafters.github.io/character-engine/). After testing both packs, run `npm run ikemen:publish-assets` with Python 3 to rebuild the ZIP, fighter art and the move lab from the exported AIR and SFF. It only writes local files. Review the changes before committing. Regenerate the art guide and starter archive with `npm run artwork:starter` after changing the source layers. Match videos and posters are maintained separately. To preview locally, run `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs`.
+The [Pages workflow](.github/workflows/pages.yml) publishes `docs/` from main to the [site](https://open-fighter-labs.github.io/character-engine/). After testing both packs, run `npm run ikemen:publish-assets` with Python 3 to rebuild the ZIP, fighter art and the move lab from the exported AIR and SFF. It only writes local files. Review the changes before committing. Regenerate the art guide and starter archive with `npm run artwork:starter` after changing the source layers. Match videos and posters are maintained separately. To preview locally, run `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs`.
 
 ## Try it
 
@@ -159,7 +159,7 @@ The renderer accepts trusted script-free OpenBone JSON files with embedded PNG t
 
 ## Original guard and jab export
 
-After `npm run demo`, use a trusted local checkout of [Three-Fighter](https://github.com/decision-crafters/three-fighter) with its npm dependencies installed.
+After `npm run demo`, use a trusted local checkout of [Three-Fighter](https://github.com/open-fighter-labs/three-fighter) with its npm dependencies installed.
 
 ```sh
 npm run fighter -- ../three-fighter

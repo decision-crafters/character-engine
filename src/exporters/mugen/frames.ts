@@ -46,7 +46,7 @@ export async function fromFrames(file: string, override?: string) {
   const f: Fighter = {
     id,
     display: id,
-    author: 'Decision Crafters',
+    author: 'Open Fighter Labs',
     scale: m.ikemen?.scale ?? 1,
     sprites: [],
     throwAnchors: m.ikemen?.throwAnchors,
