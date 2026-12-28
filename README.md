@@ -174,3 +174,9 @@ This invokes code from the specified checkout. It verifies frame zero against a 
 - [Tests](tests/engine.test.ts) cover a second small drawing, binding rules, invalid inputs, frame bounds and AnimSpec validation.
 
 This first version requires prepared layers and authored moves. Automatic separation of a flat illustration and motion transfer between different body types remain open problems. Renzo is a fixed-view 2D rig. The rooftop appears only in the video and GIF.
+
+## License
+
+The source code and documentation are available under the [MIT License](LICENSE). When redistributing adapted code, keep the [MUGEN exporter notice](src/exporters/mugen/NOTICE.txt) and the [Three-Fighter license](examples/three/LICENSE) with the relevant files.
+
+The [guard artwork](examples/GUARDS.md#artwork) has its own source attribution. The [Quaternius Animated Human model](examples/three/assets/LICENSE-Quaternius-Animated-Human.txt) is CC0. The software license grants no additional rights to character artwork, recordings, or bundled media. Check the terms for each asset before redistributing it.
