@@ -30,7 +30,8 @@
     "three": "npm run three:render && npm run three:pack",
     "three:publish-assets": "node examples/three/site.mjs && python3 examples/three/package.py",
     "guards": "node examples/guards.mjs",
-    "guards:publish-assets": "node examples/guards.mjs --publish"
+    "guards:publish-assets": "node examples/guards.mjs --publish",
+    "mugen:reactions": "node src/exporters/mugen/reactions.mjs"
   },
   "dependencies": {
     "@napi-rs/canvas": "1.0.11",

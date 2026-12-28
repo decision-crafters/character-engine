@@ -1,14 +1,26 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, writeFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { compile } from '../src/exporters/mugen/index.ts';
-import { readSff } from '../src/exporters/mugen/sff.ts';
+import { readSff, writeSff } from '../src/exporters/mugen/sff.ts';
 import { encodeIndexedPng } from '../src/exporters/mugen/png.ts';
 import { commonActions } from '../src/exporters/mugen/validate.ts';
 import { fromFrames } from '../src/exporters/mugen/frames.ts';
 import { impactSounds } from '../examples/renzo/fight/audio.mjs';
+
+import {
+  checkRequired,
+  poses,
+  prepareFighter,
+  requiredIds,
+  throwIds,
+} from '../src/exporters/mugen/standard.ts';
+import { runInNewContext } from 'node:vm';
+import { createCanvas } from '@napi-rs/canvas';
+
+import { addReactions } from '../src/exporters/mugen/reactions.mjs';
 
 const palette = [
   [0, 0, 0],
@@ -100,7 +112,7 @@ test('import Three-Fighter axes and exact per-frame boxes, reporting the placeho
   assert(placeholders.includes(5120) && !placeholders.includes(21));
   const files = compile(fighter);
   assert.match(files.air, /Clsn1\[0\] = 4, -8, 13, -2/);
-  assert.equal(readSff(files.sff).sprites.at(-1).w, 120);
+  assert.equal(readSff(files.sff).sprites.find((s) => s.group === 9000 && s.image === 1).w, 120);
 });
 
 test('a projectile cast uses the scaled hand at release and its own collision action', async (t) => {
@@ -146,4 +158,112 @@ test('a projectile cast uses the scaled hand at release and its own collision ac
   cast.projectile.tick = 1;
   cel.boxes.c1.push([1, -5, 5, -1]);
   await assert.rejects(load, /grounded projectile/);
+});
+
+test('common AIR alone is insufficient, default export adds every required sprite and reports estimates', () => {
+  const f = fixture();
+  assert.equal(checkRequired(f.sprites).length, 63);
+  const { fighter, report } = prepareFighter(f);
+  assert.equal(report.added, 63);
+  assert.equal(report.approximations.length, 23);
+  assert.equal(report.estimatedAnchors.length, 20);
+  assert.equal(f.sprites.length, 3);
+  const decoded = readSff(compile(f).sff);
+  assert.deepEqual(checkRequired(decoded.sprites), []);
+  assert.equal(new Set(decoded.sprites.map((s) => [s.group, s.image].join())).size, 66);
+  assert.equal(prepareFighter(fighter).report.added, 0);
+  assert.throws(() => compile(f, true), /Missing reaction pose 5000,0/);
+});
+
+test('strict export uses authored pose pixels, preserves custom axes and rejects gaps and invalid anchors', () => {
+  const f = fixture();
+  const base = f.sprites[0];
+  f.throwAnchors = {};
+  for (const { group, image } of poses) {
+    f.sprites.push({ ...base, group, image });
+    f.throwAnchors[[group, image].join()] = { mid: [10, 13], head: [15, 3] };
+  }
+  f.sprites.push({ ...base, group: 5001, image: 0, axisX: -2, axisY: 14 });
+  const { sprites } = readSff(compile(f, true).sff);
+  const axes = (g) =>
+    sprites.filter((s) => s.group === g && s.image === 0).map((s) => [s.axisX, s.axisY]);
+  assert.deepEqual(axes(5000), [[11, 24]]);
+  assert.deepEqual(axes(5001), [[-2, 14]]);
+  assert.deepEqual(axes(5002), [[15, 3]]);
+  assert.deepEqual(axes(5071), [[10, 13]]);
+  assert.deepEqual(axes(5021), []);
+  assert.deepEqual(checkRequired(sprites), []);
+  f.throwAnchors['5000,0'].head = [1, 50000];
+  assert.throws(() => compile(f), /Invalid anchors/);
+  delete f.throwAnchors['5000,0'];
+  assert.throws(() => compile(f, true), /Missing anchors/);
+});
+
+test('RGBA poses yield full-color variants using author-specified anchors', () => {
+  const f = fixture(),
+    c = createCanvas(25, 25);
+  c.getContext('2d').fillRect(0, 0, 12, 22);
+  const rgba = c.toBuffer('image/png');
+  f.sprites.push({ ...f.sprites[0], group: 5070, image: 20, format: 12, png: rgba });
+  assert.throws(() => compile(f), /explicit throwAnchors/);
+  f.throwAnchors = { '5070,20': { mid: [9, 12], head: [12, 6] } };
+  const { sprites } = readSff(compile(f).sff);
+  const s = sprites.find((s) => s.group === 5071 && s.image === 20);
+  assert.equal(s.format, 12);
+  assert.equal(s.depth, 32);
+  assert.deepEqual(s.data, rgba);
+  assert.equal(s.axisX, 9);
+});
+
+test('offline inspector agrees with exporter, checks distinct IDs and rejects truncated directories', async () => {
+  const page = await readFile('docs/throw-check.html', 'utf8');
+  const script = page.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const api = runInNewContext(script + '\n;({required,throwIds,inspect})', {
+    document: { getElementById: () => ({}) },
+  });
+  assert.deepEqual([...api.required].sort(), [...requiredIds].sort());
+  assert.deepEqual([...api.throwIds], throwIds);
+  assert.equal(new Set(requiredIds).size, 63);
+  assert.equal(throwIds.length, 11);
+  const file = compile(fixture()).sff;
+  const result = await api.inspect(new Blob([file]));
+  assert.equal(result.found.length, 63);
+  await assert.rejects(api.inspect(new Blob([file.subarray(0, 530)])), /directory/);
+  await assert.rejects(api.inspect(new Blob([Buffer.alloc(128)])), /header/);
+  file[15] = 1;
+  await assert.rejects(api.inspect(new Blob([file])), /version 2/);
+});
+
+test('upgrade an illustrated kit without overwriting the original, require all authored poses', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'ce-reactions-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const image = createCanvas(25, 25);
+  image.getContext('2d').fillRect(1, 1, 20, 20);
+  const rgba = image.toBuffer('image/png');
+  const source = writeSff(
+    [{ ...fixture().sprites[0], format: 12, png: rgba }],
+    [{ group: 1, item: 1, colors: palette }],
+  );
+  const input = join(dir, 'in.sff'),
+    output = join(dir, 'new.sff'),
+    manifest = join(dir, 'poses.json');
+  await writeFile(input, source);
+  await writeFile(join(dir, 'p.png'), rgba);
+  const entries = Object.fromEntries(
+    poses.map(({ group, image }) => [
+      [group, image].join(),
+      { file: 'p.png', axis: [11, 24], mid: [12, 13], head: [13, 2] },
+    ]),
+  );
+  await writeFile(manifest, JSON.stringify(entries));
+  assert.deepEqual(await addReactions(input, manifest, output), { original: 1, added: 63, total: 64 });
+  const { sprites } = readSff(await readFile(output));
+  assert.equal(sprites.find((s) => s.group === 5072).axisY, 2);
+  assert.deepEqual(checkRequired(sprites), []);
+  await assert.rejects(addReactions(input, manifest, input), /EEXIST/);
+  await assert.rejects(addReactions(output, manifest, input), /replace existing/);
+  entries['5010,0'].file = '../p.png';
+  await writeFile(manifest, JSON.stringify(entries));
+  await assert.rejects(addReactions(input, manifest, output), /5010,0/);
+  assert.deepEqual(await readFile(input), source);
 });

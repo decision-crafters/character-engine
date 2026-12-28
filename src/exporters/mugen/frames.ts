@@ -26,7 +26,7 @@ interface Clip {
 }
 interface Render {
   character?: { name: string };
-  ikemen?: { scale?: number; portrait?: string };
+  ikemen?: { scale?: number; portrait?: string; throwAnchors?: Fighter['throwAnchors'] };
   palette: RGB[];
   moves: Clip[];
 }
@@ -49,6 +49,7 @@ export async function fromFrames(file: string, override?: string) {
     author: 'Decision Crafters',
     scale: m.ikemen?.scale ?? 1,
     sprites: [],
+    throwAnchors: m.ikemen?.throwAnchors,
     palette: m.palette,
     actions: new Map(),
     moves: [],
