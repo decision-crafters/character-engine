@@ -10,6 +10,10 @@ Create an editable OpenBone rig from layered PNG artwork, check a motion against
 
 [Watch the full round](https://raw.githubusercontent.com/decision-crafters/character-engine/main/docs/rooftop.mp4) · [Fight choreography](examples/renzo/fight/round.mjs) · [Render on GitHub](https://github.com/decision-crafters/character-engine/actions/workflows/character.yml)
 
+## Benchmark one fighter
+
+[Run the Kung Fu Man benchmark](benchmark/README.md) to test ten CPU level-8 fights with five starts on each side. Save combo and power-up preferences per fighter, review observed behavior, and hand the evidence to Story Director. [Arin’s profile](examples/the-open-door/arin.profile.json) is one example.
+
 ## Check a MUGEN fighter
 
 [Open Throw Check on GitHub Pages](https://decision-crafters.github.io/character-engine/throw-check.html) or download [the standalone HTML file](docs/throw-check.html) and open it in a browser. Choose an extracted SFF v2 file to check the 63 required sprite IDs and the 11 used by Kung Fu Man’s throw. Files stay on your device. Review anchors and poses in game even when all IDs are present.

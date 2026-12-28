@@ -1,0 +1,16 @@
+{
+  "format": "fighter-profile/1",
+  "id": "arin",
+  "folder": "od_arin",
+  "engineName": "od_arin",
+  "name": "Arin Vale",
+  "style": "Pressure boxing",
+  "combo": "high",
+  "powerUp": "high",
+  "comboTarget": 12,
+  "special": "Exit Rush",
+  "specialStates": [1000],
+  "powerName": "Second Wind",
+  "powerStates": [3000],
+  "poweredStates": [3100]
+}
