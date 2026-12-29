@@ -1,0 +1,179 @@
+{
+  "format": "fighter-audio/1",
+  "cues": {
+    "intro": [10, 0],
+    "jab": [10, 1],
+    "cross": [10, 2],
+    "hurt": [10, 3],
+    "strike": [10, 4],
+    "carry": [10, 5],
+    "power": [10, 6],
+    "victory": [10, 7],
+    "ko": [11, 0],
+    "hit": [5, 0],
+    "knee": [5, 1],
+    "palm": [5, 2],
+    "slam": [5, 3],
+    "guard": [6, 0],
+    "catch": [6, 1],
+    "swing": [7, 0],
+    "reel": [7, 1],
+    "surge": [7, 2]
+  },
+  "play": [
+    {
+      "state": 191,
+      "tick": 4,
+      "cue": "intro",
+      "channel": 0
+    },
+    {
+      "state": 180,
+      "tick": 79,
+      "cue": "victory",
+      "channel": 0
+    },
+    {
+      "state": 200,
+      "tick": 1,
+      "cue": "jab",
+      "channel": 0,
+      "lowPriority": true
+    },
+    {
+      "state": 210,
+      "tick": 1,
+      "cue": "cross",
+      "channel": 0,
+      "lowPriority": true
+    },
+    {
+      "state": 220,
+      "tick": 1,
+      "cue": "strike",
+      "channel": 0,
+      "lowPriority": true
+    },
+    {
+      "state": 230,
+      "tick": 1,
+      "cue": "jab",
+      "channel": 0,
+      "lowPriority": true
+    },
+    {
+      "state": 230,
+      "tick": 0,
+      "cue": "swing",
+      "channel": 2
+    },
+    {
+      "state": 3000,
+      "tick": 0,
+      "cue": "power",
+      "channel": 0
+    },
+    {
+      "state": 1000,
+      "tick": 0,
+      "cue": "carry",
+      "channel": 0
+    },
+    {
+      "state": 1000,
+      "tick": 55,
+      "cue": "swing",
+      "channel": 2
+    },
+    {
+      "state": 1000,
+      "tick": 118,
+      "cue": "strike",
+      "channel": 0,
+      "lowPriority": true
+    },
+    {
+      "state": 1000,
+      "tick": 123,
+      "cue": "swing",
+      "channel": 2
+    },
+    {
+      "state": 3100,
+      "tick": 0,
+      "cue": "cross",
+      "channel": 0
+    },
+    {
+      "state": 3100,
+      "tick": 55,
+      "cue": "swing",
+      "channel": 2
+    },
+    {
+      "state": 3100,
+      "tick": 118,
+      "cue": "reel",
+      "channel": 2
+    },
+    {
+      "state": 3100,
+      "tick": 164,
+      "cue": "strike",
+      "channel": 0,
+      "lowPriority": true
+    },
+    {
+      "state": 3100,
+      "tick": 169,
+      "cue": "swing",
+      "channel": 2
+    }
+  ],
+  "contacts": [
+    {
+      "state": 900,
+      "hit": ["catch"]
+    },
+    {
+      "state": 210,
+      "hit": ["palm"]
+    },
+    {
+      "state": 220,
+      "hit": ["knee"]
+    },
+    {
+      "state": 230,
+      "hit": ["knee"]
+    },
+    {
+      "state": 3000,
+      "flash": "surge"
+    },
+    {
+      "state": 1000,
+      "hit": ["hit", "knee", "knee", "palm", "palm", "knee", "hit", "knee", "slam", "hit"]
+    },
+    {
+      "state": 3100,
+      "hit": [
+        "hit",
+        "knee",
+        "knee",
+        "palm",
+        "palm",
+        "knee",
+        "hit",
+        "knee",
+        "hit",
+        "palm",
+        "knee",
+        "palm",
+        "slam",
+        "slam"
+      ]
+    }
+  ],
+  "hurt": "hurt"
+}
