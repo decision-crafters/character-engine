@@ -7,6 +7,10 @@ description: Create an original fighter from a brief or reference image, guide t
 
 Use a checkout with Node.js 24 and run commands from its root. Read README.md for file formats and tool requirements. Use only trusted local artwork and scripts.
 
+## Optional combat mechanics
+
+Keep the base kit unchanged. For a reviewed Story Director mechanics plan, check the fighter and engine support in [the mechanics guide](src/mechanics/README.md). Apply any voice pack before compiling a separate IKEMEN GO variant. The first adapter covers Vesper’s transformation and air combo. Show the normal and changed forms with the same inputs. Test above and at the threshold, then on hit, block and miss. Report design-only rules and outstanding FightCheck findings. Keep team mechanics separate until tested with reserve fighters.
+
 ## Fighter Audio
 
 For character voices or custom effects, follow [Fighter Audio](src/audio/README.md). Use permitted recordings or generated WAVs. Bind movement and lines to state ticks and impacts to contact results. Keep the original kit and export into a fresh folder. Compare matched inputs with music off, check for interruptions and distinguish tested cues from unplayed ones. Review one fighter at a time. The current browser pack uses only hit and guard.

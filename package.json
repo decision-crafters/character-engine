@@ -9,6 +9,7 @@
   },
   "scripts": {
     "audio:pack": "node src/audio/pack.ts",
+    "mechanics:pack": "node src/mechanics/pack.ts",
     "benchmark": "python3 -m benchmark",
     "engine": "node src/cli.ts",
     "build": "node examples/renzo/build.mjs",
