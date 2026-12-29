@@ -10,4 +10,8 @@ npm run audio:pack -- examples/the-open-door/tavi-audio/profile.json /path/to/ch
 
 The nine vocal clips continue Tavi's original opening-scene voice with Sound. The nine effects use a generated leather snap, filtered noise, resonant metal sounds and synthesized impacts. See the [Fighter Audio guide](../../../src/audio/README.md) for the profile format.
 
-A scripted IKEMEN GO round against Kung Fu Man matched the original kit over 2,026 logged ticks, including a hit reaction, two normal reversals and a powered finish. Tavi won. Her KO cry still needs a defeat test. Changing the CNS and SND changes the fighter's file hashes. The original kit's certification does not cover this preview.
+A scripted IKEMEN GO round against Kung Fu Man matched the original kit over 2,026 logged ticks, including a hit reaction, two normal reversals and a powered finish. Tavi won.
+
+In a separate defeat test, Tavi started at full health with scripted inputs against CPU level 8 Kung Fu Man. The IKEMEN GO recording contained nine hurt reactions, one KO cry and no Tavi victory line. She stayed down in state 5150 through the end of the round.
+
+Changing the CNS and SND changes the fighter's file hashes. The original kit's certification does not cover this preview.
