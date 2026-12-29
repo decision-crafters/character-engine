@@ -1,3 +1,4 @@
+import { packWarden } from './warden.ts';
 import { compileCharge, type Charge } from './charge.ts';
 import { parseArgs } from 'node:util';
 import { basename, join, resolve, dirname } from 'node:path';
@@ -69,6 +70,7 @@ export function readRules(input: unknown, id: string): Rules & { charge?: Charge
 
 export async function pack(planFile: string, src: string, id: string, out: string) {
   const data = JSON.parse(await readFile(planFile, 'utf8'));
+  if (id === 'warden' && (data.mechanics ?? data).mode !== 'off') return packWarden(data, src, out);
   return buildKit(data, src, id, out);
 }
 async function buildKit(

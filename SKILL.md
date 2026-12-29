@@ -13,6 +13,12 @@ Use [the mechanics guide](src/mechanics/README.md). Keep base kits unchanged and
 
 Test both sides in one isolated IKEMEN GO match. Try charge release, interruption, full meter, a normal attack and the powered rush. Check the launcher on hit, guard, miss and insufficient meter. For patina, also check the health threshold and round reset. Report FightCheck findings. Separate scripted demonstrations from CPU rounds, record the inputs and engine results, and stop for review before adding more fighters. Keep team mechanics and other runtimes separate.
 
+## Gimmicks and boss frames
+
+When a creator requests gimmicks, derive at least three distinct mechanics from the backstory unless the creator specifies another count. Read the Story Director plan and frame brief. For each mechanic automatically create four fighter poses and four separate transparent effect frames in each of anticipation, active motion and recovery. Use a consistent foot origin, retain the existing base moves, and give each move a recognizable warning and a counter. A recolor alone does not count as another ability.
+
+Follow [the Last Warden reference](src/mechanics/README.md#the-last-warden) for the voiced Vesper variant. Validate the sprite groups, durations, attack boxes, collisions, cooldowns and guard response. Compare the generated PNG count with the brief and show a real IKEMEN GO replay. Label any reused poses, design-only abilities and untested controls. Keep rendered media outside Git.
+
 ## Fighter Audio
 
 For character voices or custom effects, follow [Fighter Audio](src/audio/README.md). Use permitted recordings or generated WAVs. Bind movement and lines to state ticks and impacts to contact results. Keep the original kit and export into a fresh folder. Compare matched inputs with music off, check for interruptions and distinguish tested cues from unplayed ones. Review one fighter at a time. The current browser pack uses only hit and guard.

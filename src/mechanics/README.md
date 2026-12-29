@@ -75,3 +75,23 @@ FightCheck flagged the same missing 63 standard reaction sprites and MUGEN 1.1 d
 ## Add another fighter
 
 Map that fighter’s own animations, unused state numbers, variables, costs, sprite groups and voice cues. Vesper uses variable 51, action 3100, state 3200 and alternate groups 20010–20017. Do not reuse those slots blindly. Keep the adapter and Story Director’s supported-fighter list in sync. Test thresholds, a real hit, a guard and a miss before enabling a new rule.
+
+## The Last Warden
+
+The Last Warden is the supernatural shadow of Vesper. Start with the original voiced `od_vesper` kit and Story Director’s `examples/the-last-warden/mechanics.json`. The boss uses the original rig, animation poses, portraits and sound bank, with new material passes, timed effects and commands. It does not ship the private kit.
+
+```sh
+npm run mechanics:pack -- ../story-director/examples/the-last-warden/mechanics.json private/kits/od_vesper --fighter warden --out out/boss
+```
+
+Install `out/boss/od_warden` in an isolated IKEMEN GO game. Keep the original fighter in place. The six runtime files contain the animations, collision data and sounds. The optional `frames/warden` directory contains the same art for review. Each of the three moves adds twelve fighter images and twelve effect images, split evenly between anticipation, active motion and recovery. Every image holds for four simulation ticks. The adapter rejects missing move definitions, incompatible counts and occupied state slots. It reuses the original hurt boxes, removes source attack boxes and adds contact windows specific to the new moves.
+
+| Move | Command | State | Cooldown in ticks | Counterplay |
+| --- | --- | --- | --- | --- |
+| Threshold Step | Down + X | 3400 | 180 | Interrupt the doorway or punish the landing. It deals no damage. |
+| Bell Toll | Down + Y | 3410 | 210 | Guard low or jump over the expanding wave. |
+| Borrowed Time | Down + Z | 3420 | 300 | Guard before the flash or stay beyond the palm’s reach. |
+
+The reference test used Arin’s powerhouse kit, the Open Door stage and scripted controls. The Warden stepped from 152 units away to 64, landed an 86-damage wave, and caught Arin for 110 with the clock palm. Arin blocked the second wave. The time call left the Warden at 699 life and Arin at 694. A balance assessment needs more matches. FightCheck still reports Vesper’s inherited missing reaction sprites and MUGEN 1.1 distance warning.
+
+For a new boss, follow the Story Director frame brief. Replace the rig-specific pose table and effect drawing in `warden-art.ts` and the controller timings in `warden.ts` with a separate adapter. Recheck every attack against guard, interrupt, miss and recovery. Mark other moves design-only until they work in the target engine.
