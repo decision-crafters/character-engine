@@ -52,6 +52,10 @@ This example uses four clips and assumes state 200 contains a hit with an existi
 
 Arin's [profile](../../examples/the-open-door/arin-audio/profile.json) uses nine vocal takes and ten effects. Sound generated the new takes using Arin's existing opening-scene voice and produced original effects. The impact mix layers short bass transients under selected hits. Only use audio and voices you have permission to distribute.
 
-For the first comparison we replayed the same scripted button inputs against Kung Fu Man in IKEMEN GO on Linux, with stage music off. Compare the blocked dash, Exit Rush, two hit reactions, Second Wind, the 16-hit finish and the gap between the announcer and Arin's victory line. Check both sides of the match separately to hear a fighter's own KO cue. Arin won this comparison, so his KO cry remains untested.
+For the first comparison we replayed the same scripted button inputs against Kung Fu Man in IKEMEN GO on Linux, with stage music off. Compare the blocked dash, Exit Rush, two hit reactions, Second Wind, the 16-hit finish and the gap between the announcer and Arin's victory line. Arin won both runs.
+
+In a separate full-health defeat test, Arin used scripted inputs against CPU level 8 Kung Fu Man on The Open Door stage. The rendered game audio contained eight hurt reactions, one KO cry (11,0) and no victory line for Arin. The three-hit finish launched him briefly above the camera. He landed, stayed down in state 5150 and the game announced the loss.
+
+When reproducing this check, let the engine finish the round. A test harness that calls `endMatch()` on a fixed tick can interrupt a longer fight. Treat interrupted runs as incomplete even when a KO sound plays.
 
 Recheck the final files with FightCheck and run the usual gameplay tests before distributing. A sound review does not certify a fighter or establish native MUGEN support.
