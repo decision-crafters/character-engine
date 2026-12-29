@@ -92,3 +92,27 @@ test('pack a fresh folder without overwriting the source or an existing result',
   await writeFile(join(src, 'boxer.snd'), original);
   await assert.rejects(pack(), /original hit/);
 });
+
+test('Tavi reserves the catch for a reversal and scores both counter routes', async () => {
+  const tavi = await loadAudio('examples/the-open-door/tavi-audio/profile.json');
+  const source =
+    [-3, 191, 180, 200, 210, 220, 230].map((id) => state(id, id >= 200 ? 1 : 0)).join('') +
+    state(900) +
+    '[State 900, Read]\ntype = ReversalDef\nhitsound = S6,0\n' +
+    state(1000, 10) +
+    state(3100, 14) +
+    state(3000) +
+    '[State 3000, Flash]\ntype = SuperPause\nsound = S5,0\n';
+  const { cns, snd } = applyAudio(source, tavi);
+  assert.equal(snd.readUInt32LE(16), 18);
+  assert.match(cns, /ReversalDef\nhitsound = S6,1/);
+  assert.doesNotMatch(cns.split('[Statedef 900]')[1].split('[Statedef 1000]')[0], /PlaySnd/);
+  assert.match(cns, /SuperPause\nsound = S7,2/);
+  assert.equal(cns.match(/hitsound = S5,3/g).length, 3);
+  assert.equal(cns.match(/value = S10,5/g).length, 1);
+  assert.equal(cns.match(/value = S10,6/g).length, 1);
+  assert.deepEqual(
+    cues(snd),
+    [tavi.clips.hit, tavi.clips.guard].map((b) => b.toString('base64')),
+  );
+});
