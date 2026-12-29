@@ -1,3 +1,4 @@
+import { applyAudio } from '../../audio/index.ts';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { air } from './air.ts';
@@ -31,13 +32,20 @@ function build(input: Fighter, strictReactions: boolean) {
     )
   )
     throw Error('SFF round trip failed');
+  if (f.audio && f.sounds) throw Error('Select either audio or sounds');
+  const cns = states(f);
+  const soundFiles = f.audio
+    ? applyAudio(cns, f.audio)
+    : f.sounds
+      ? { snd: writeSnd(f.sounds.hit, f.sounds.guard) }
+      : {};
   const files = {
     def: manifest(f),
     sff,
     air: air(f.actions),
     cmd: commands(f),
-    cns: states(f),
-    ...(f.sounds ? { snd: writeSnd(f.sounds.hit, f.sounds.guard) } : {}),
+    cns,
+    ...soundFiles,
   };
   return { files, report };
 }

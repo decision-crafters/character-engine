@@ -4,6 +4,8 @@ Create an editable OpenBone rig from layered PNG artwork, check a motion against
 
 **Creating a fighter?** Copy the [fighter image prompt](docs/artwork/fighter-prompt.txt) into your image tool. Add a character description or attach a reference. Review one guard pose, then prepare the separate parts below.
 
+**Adding a voice?** [Try Fighter Audio](src/audio/README.md) with Arin Vale. Map WAV files to attacks, blocks, power-ups and victory lines, then review the new fighter in IKEMEN GO.
+
 **Starting with a PNG?** [See the illustrated preparation guide](https://open-fighter-labs.github.io/character-engine/#artwork) or [download Renzo’s 24 transparent layers and manifest](https://raw.githubusercontent.com/open-fighter-labs/character-engine/main/docs/artwork/renzo-starter.zip). Each part that moves independently needs its own layer.
 
 [![Sol and Tide meet in a rooftop fight at sunset](docs/rooftop.jpg)](https://raw.githubusercontent.com/open-fighter-labs/character-engine/main/docs/rooftop.mp4)

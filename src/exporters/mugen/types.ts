@@ -33,5 +33,6 @@ export interface Fighter {
   actions: Map<number, Cel[]>;
   moves: Move[];
   trail?: [number, number, number];
+  audio?: import('../../audio/index.ts').FighterAudio;
   sounds?: { hit: Buffer; guard: Buffer };
 }

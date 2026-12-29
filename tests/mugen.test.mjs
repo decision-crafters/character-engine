@@ -267,3 +267,26 @@ test('upgrade an illustrated kit without overwriting the original, require all a
   await assert.rejects(addReactions(input, manifest, output), /5010,0/);
   assert.deepEqual(await readFile(input), source);
 });
+
+test('an authored audio profile replaces the legacy pair and keeps normal damage and guard behavior', () => {
+  const clips = impactSounds();
+  const audio = {
+    profile: {
+      format: 'fighter-audio/1',
+      cues: { hit: [5, 0], guard: [6, 0], call: [10, 0] },
+      play: [{ state: 315, tick: 0, channel: 0, cue: 'call' }],
+      contacts: [],
+    },
+    clips: { ...clips, call: clips.guard },
+  };
+  const f = fixture();
+  const plain = compile(f);
+  const voice = compile({ ...f, audio });
+  for (const key of ['air', 'cmd', 'sff']) assert.deepEqual(voice[key], plain[key]);
+  assert.match(voice.def, /sound = brass.snd/);
+  assert.match(voice.cns, /hitsound = S5,0\nguardsound = S6,0/);
+  assert.match(voice.cns, /type = PlaySnd\ntrigger1 = Time = 0\nvalue = S10,0/);
+  assert.ok(voice.cns.indexOf('type = PlaySnd') < voice.cns.indexOf('type = HitDef'));
+  assert.equal(voice.snd.readUInt32LE(16), 3);
+  assert.throws(() => compile({ ...f, audio, sounds: clips }), /either audio or sounds/);
+});

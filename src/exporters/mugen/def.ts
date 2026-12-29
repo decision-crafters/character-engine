@@ -1,5 +1,5 @@
 import type { Fighter } from './types.ts';
-export function manifest({ id, display, author, sounds }: Fighter) {
+export function manifest({ id, display, author, sounds, audio }: Fighter) {
   return `[Info]
 name = "${id}"
 displayname = "${display}"
@@ -15,5 +15,5 @@ st = ${id}.cns
 stcommon = common1.cns
 sprite = ${id}.sff
 anim = ${id}.air
-${sounds ? 'sound = ' + id + '.snd\n' : ''}`;
+${sounds || audio ? 'sound = ' + id + '.snd\n' : ''}`;
 }
