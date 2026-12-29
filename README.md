@@ -4,6 +4,8 @@ Create an editable OpenBone rig from layered PNG artwork, check a motion against
 
 **Creating a fighter?** Copy the [fighter image prompt](docs/artwork/fighter-prompt.txt) into your image tool. Add a character description or attach a reference. Review one guard pose, then prepare the separate parts below.
 
+**Building a boss?** [The Last Warden](src/mechanics/README.md#the-last-warden) adds a doorway step, a bell wave and a time stop to a Vesper variant, including 72 additional PNGs.
+
 **Mixing fighting styles?** [Build Arin and Vesper together](src/mechanics/README.md#mix-two-styles) for IKEMEN GO. Charge a temporary form with Arin or spend a bar on a confirmed launcher with Vesper.
 
 **Planning a transformation?** [Try Vesper’s Patina Break](src/mechanics/README.md) with an optional Story Director plan. Compare a normal shoulder check with a five-hit air combo in IKEMEN GO.
