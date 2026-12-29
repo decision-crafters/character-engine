@@ -7,6 +7,10 @@ description: Create an original fighter from a brief or reference image, guide t
 
 Use a checkout with Node.js 24 and run commands from its root. Read README.md for file formats and tool requirements. Use only trusted local artwork and scripts.
 
+## Fighter Audio
+
+For character voices or custom effects, follow [Fighter Audio](src/audio/README.md). Use permitted recordings or generated WAVs. Bind movement and lines to state ticks and impacts to contact results. Keep the original kit and export into a fresh folder. Compare matched inputs with music off, check for interruptions and distinguish tested cues from unplayed ones. Review one fighter at a time. The current browser pack uses only hit and guard.
+
 ## Default MUGEN fighter workflow
 
 For every new playable fighter, target MUGEN 1.1 and IKEMEN GO unless the user requests another target. Keep the character independent of a particular story or roster. Follow the [exporter guide](src/exporters/mugen/README.md) and preserve original files.

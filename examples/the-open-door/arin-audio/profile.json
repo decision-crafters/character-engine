@@ -1,0 +1,191 @@
+{
+  "format": "fighter-audio/1",
+  "cues": {
+    "intro": [10, 0],
+    "jab": [10, 1],
+    "cross": [10, 2],
+    "hurt": [10, 3],
+    "strike": [10, 4],
+    "rush": [10, 5],
+    "power": [10, 6],
+    "victory": [10, 7],
+    "ko": [11, 0],
+    "hit": [5, 0],
+    "hook": [5, 1],
+    "finish": [5, 2],
+    "flurry": [5, 3],
+    "snap": [5, 4],
+    "guard": [6, 0],
+    "step": [7, 0],
+    "wind": [7, 1],
+    "dash": [7, 2],
+    "lift": [7, 3]
+  },
+  "play": [
+    {
+      "state": 191,
+      "tick": 3,
+      "cue": "intro",
+      "channel": 0
+    },
+    {
+      "state": 180,
+      "tick": 72,
+      "cue": "victory",
+      "channel": 0
+    },
+    {
+      "state": 200,
+      "tick": 1,
+      "cue": "jab",
+      "channel": 0,
+      "lowPriority": true
+    },
+    {
+      "state": 200,
+      "tick": 2,
+      "cue": "step",
+      "channel": 2
+    },
+    {
+      "state": 210,
+      "tick": 1,
+      "cue": "cross",
+      "channel": 0,
+      "lowPriority": true
+    },
+    {
+      "state": 220,
+      "tick": 1,
+      "cue": "strike",
+      "channel": 0,
+      "lowPriority": true
+    },
+    {
+      "state": 230,
+      "tick": 0,
+      "cue": "dash",
+      "channel": 2
+    },
+    {
+      "state": 230,
+      "tick": 5,
+      "cue": "jab",
+      "channel": 0,
+      "lowPriority": true
+    },
+    {
+      "state": 3000,
+      "tick": 0,
+      "cue": "power",
+      "channel": 0
+    },
+    {
+      "state": 1000,
+      "tick": 0,
+      "cue": "rush",
+      "channel": 0
+    },
+    {
+      "state": 3100,
+      "tick": 0,
+      "cue": "strike",
+      "channel": 0
+    },
+    {
+      "state": 1000,
+      "tick": 74,
+      "cue": "lift",
+      "channel": 2
+    },
+    {
+      "state": 1000,
+      "tick": 135,
+      "cue": "dash",
+      "channel": 2
+    },
+    {
+      "state": 1000,
+      "tick": 139,
+      "cue": "strike",
+      "channel": 0,
+      "lowPriority": true
+    },
+    {
+      "state": 3100,
+      "tick": 74,
+      "cue": "lift",
+      "channel": 2
+    },
+    {
+      "state": 3100,
+      "tick": 181,
+      "cue": "dash",
+      "channel": 2
+    },
+    {
+      "state": 3100,
+      "tick": 185,
+      "cue": "strike",
+      "channel": 0,
+      "lowPriority": true
+    }
+  ],
+  "hurt": "hurt",
+  "contacts": [
+    {
+      "state": 210,
+      "hit": ["hook"]
+    },
+    {
+      "state": 220,
+      "hit": ["finish"]
+    },
+    {
+      "state": 230,
+      "hit": ["hook"]
+    },
+    {
+      "state": 3000,
+      "flash": "wind"
+    },
+    {
+      "state": 1000,
+      "hit": [
+        "flurry",
+        "snap",
+        "hit",
+        "snap",
+        "flurry",
+        "hook",
+        "snap",
+        "flurry",
+        "hook",
+        "flurry",
+        "snap",
+        "finish"
+      ]
+    },
+    {
+      "state": 3100,
+      "hit": [
+        "flurry",
+        "snap",
+        "hit",
+        "snap",
+        "flurry",
+        "hook",
+        "snap",
+        "flurry",
+        "hook",
+        "flurry",
+        "snap",
+        "hit",
+        "snap",
+        "flurry",
+        "hit",
+        "finish"
+      ]
+    }
+  ]
+}

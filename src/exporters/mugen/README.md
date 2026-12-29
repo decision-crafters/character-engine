@@ -2,6 +2,8 @@
 
 The exporter builds a folder for one fighter from indexed sprites and timed actions. It targets MUGEN 1.1 and has been tested with Ikemen GO on Linux. It runs without a Three-Fighter checkout.
 
+[Fighter Audio](../../audio/README.md) adds a named WAV bank and state-specific cues. Supply either an audio profile or the legacy hit and guard pair.
+
 ## Import an existing Three-Fighter render
 
 Run from the Character Engine root with a trusted local render directory.
