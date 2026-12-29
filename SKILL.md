@@ -1,6 +1,6 @@
 ---
 name: character-engine
-description: Create an original fighter from a brief or reference image, guide the first guard drawing, render the included Three.js fighters, prepare transparent PNG cutouts, check artwork before rendering, build and review OpenBone rigs, render individual poses and animated sprite sequences, and export AnimSpec packs or playable fighting game characters, including mixed fighting styles, MUGEN 1.1 sprite and throw checks, IKEMEN GO playtests, per-fighter Kung Fu Man benchmarks and browser packs for Story Director.
+description: Create an original fighter from a brief or reference image, guide the first guard drawing, render the included Three.js fighters, prepare transparent PNG cutouts, check artwork before rendering, build and review OpenBone rigs with weight transfer, render individual poses and animated sprite sequences, and export AnimSpec packs or playable fighting game characters, including mixed fighting styles, MUGEN 1.1 sprite and throw checks, IKEMEN GO playtests, per-fighter Kung Fu Man benchmarks and browser packs for Story Director.
 ---
 
 # Character Engine
@@ -27,7 +27,7 @@ For character voices or custom effects, follow [Fighter Audio](src/audio/README.
 
 For every new playable fighter, target MUGEN 1.1 and IKEMEN GO unless the user requests another target. Keep the character independent of a particular story or roster. Follow the [exporter guide](src/exporters/mugen/README.md) and preserve original files.
 
-1. At rig setup, mark the head center, waist, and ground between the feet. Track landmarks through motion and subtract each crop offset. Save the anchors in sprite pixels. Use a ground contact point for prone art and the projected standing baseline for airborne poses.
+1. At rig setup, follow the [default weight transfer workflow](#weight-transfer-by-default). Mark the head center, waist, and ground between the feet. Track landmarks through motion and subtract each crop offset. Save the anchors in sprite pixels. Use a ground contact point for prone art and the projected standing baseline for airborne poses.
 2. Author the 23 standard poses alongside guard, locomotion, defense, attacks, knockdown, recovery, intro and victory. Include standing high and low hits, crouching hits, falling, prone, vertical and forward throws. Review the silhouettes, joints and draw order before export. Keep both portraits and frame-level attack and hurt boxes.
 3. Use the shared exporter. It preserves supplied sprites and adds missing required keys. Any action placeholders, pose approximations or estimated anchors mean **preview only**. Replace them before release. Use `--strict-reactions` for the final indexed build or the explicit manifest command `npm run mugen:reactions` for an existing illustrated RGBA kit. Keep generated fighters and recordings outside Git.
 4. Run `npm test` and open [Throw Check](docs/throw-check.html) on the final SFF. Require 63 distinct required sprite IDs and 11 Kung Fu Throw IDs. Check anchors visually. Numbered AIR actions cannot supply missing SFF entries.
@@ -57,6 +57,43 @@ When the user asks to create a fighter from an idea or illustration, start with 
 Review one full-body guard before planning motion. Preserve a usable drawing. Check the silhouette at game size, the line under both feet, the face and the space between hands and torso. A straight lead arm and a dropped rear hand may work as a strike or casting pose. Keep that image for the move and use a bent lead elbow and a raised rear hand for a conventional guard. Follow the user's chosen stance and review checkpoints.
 
 Treat a generated PNG as a pose reference even if it has transparency. Check the actual alpha channel before cutting parts. Plan separate layers for moving cloth, hair and other accessories. Follow the PNG steps below to supply the hidden joint overlap, part files and placement data. A prompt alone cannot supply the rig.
+
+## Weight transfer by default
+
+Apply this to every new attack and movement transition, including powered variants. For supplied animations, review the existing motion first and preserve approved drawings and timing. Adapt the stance to the character. A floating fighter can show recoil and a change of balance through the torso without a foot plant.
+
+1. **Mark support.** Track the pelvis, both knees, ankles, heels and balls of the feet. Give the legs independent motion using bones or weighted meshes with enough overlap under the belt. For OpenBone, use leg IK when available or key the joints explicitly. Keep the export origin separate from the moving pelvis.
+2. **Load and drive.** Mark the support foot and any planned steps. Bend the supporting knee and shift the pelvis before the strike. For a rear cross, push through the rear forefoot, lift the heel, turn the hips into the shoulder and let the lead knee catch the weight. Keep a jab smaller. Transfer weight to the standing leg before a kick and show compression at takeoff and landing.
+3. **Recover and link.** Return to balance or load the next hit. Keep planted contacts still in stage coordinates after accounting for engine movement and camera scroll. Allow intentional steps, pivots, slides and knockback. Avoid moving the fighter twice through both root motion and game velocity.
+4. **Review the result.** Scrub load, contact and recovery at game size on both sides. Check for drifting soles, locked hips under twisting shoulders, knee flips, stretched limbs, separated boots or gaps at the waist. Compare revisions with matched inputs, checking attack and hurt boxes, hit ticks, damage and meter. Explain any intended gameplay changes. Then watch the requested live matchup for interruptions and recovery. Record AI levels, results and any missing reactions separately from the scripted comparison.
+
+Kestrel’s Slipstream is an example. The belt drops toward the back leg before the final cross. The back heel pivots as the front knee takes the load, then the heel settles on recovery. Reuse existing effects when revising body motion. Weight transfer does not require Sprite Forge.
+
+## Choose animation tools per move
+
+Follow the creator’s tool choices and the game’s art direction. Default to Character Engine, the approved art and effects, and OpenBone for new motion on layered fighters. Preserve supplied sprite timing or an existing 3D renderer. **Sprite Forge is optional and off by default.** A local installation alone is no reason to use it.
+
+### Compare the options for this fighter
+
+Before rendering, give a short recommendation tied to the fighter and move. Identify the visible problem, what the existing workflow can do, the specific benefit Forge could add, and its main drawback. Choose **skip**, **compare** or **use for a named task**. Skip when the existing work meets the brief. Respect an explicit opt-out without probing for tools. Keep the decision local to that move.
+
+| Fighter or task | Existing approach | Possible benefit of Sprite Forge | Cost or risk |
+|---|---|---|---|
+| Kestrel’s Slipstream looks stiff | Adjust pelvis, knees and rear heel in OpenBone. Keep the approved gloves and effects. | Clip checks can help if the loop jumps. | Extra effects can hide the footwork. Clip checks cannot fix the pose. Skip Forge for this revision. |
+| Kestrel’s Overdrive needs a clearer warning | Reuse the baked turbine rings and existing game sparks. | If the charge is hard to read, try one timed ring in her cyan palette. | Another bright layer could obscure the contact or Arin’s reaction. Compare only if the warning is unclear. |
+| A new fighter needs a distinct silhouette, face or costume | Review one guard drawing at game scale. Revise the artwork or layers first. | A purpose-built SVG rig can support interchangeable parts for a game designed around vector art. | Rebuilding an illustrated fighter in SVG adds work and may clash with the roster. Preserve the game’s established style. |
+| An artist supplies a sprite sequence | Preserve poses and timing. Check the common foot anchor. | For shared-canvas RGBA frames, clip previews can expose seams or timing issues without redrawing the fighter. | Preparing a manifest takes time. The clip builder does not realign frames or accept indexed PNGs. |
+
+When the benefit is uncertain and a comparison fits the brief, test one short move before changing the full set. Show the baseline and candidate at game scale with the same pose, opponent, camera, input, timing and hitboxes. Change one visual element. Check whether the cue reads sooner, the silhouette stays clear and the style matches the roster. Keep the baseline if the difference is negligible. Label predicted benefits separately from observations. Report time savings only if measured.
+
+### Optional Sprite Forge steps
+
+1. Only for a selected task, check the trusted local [Agent Sprite Forge](https://github.com/0x0funky/agent-sprite-forge) scripts and dependencies. If unavailable, retain the existing workflow and mention the limitation. If the creator required Forge, report the missing tool before substituting. Do not install packages, upload art or call paid generators to decide.
+2. Use `generate2dsprite` for master registration or `build_animation_clips.py` for clip checks as needed. With `codeart2d`, `fx_build.py` offers palette-limited pixel effects or smooth vector rendering for slashes, sparks, rings, flashes, dust and projectiles. These choices style the effect. Keep the master anchor and body scale, preserve the editable rig, time effects to the move’s 60 Hz ticks and verify any exported runtime. Distinguish reused assets from tools run this time.
+
+### Check every move in game
+
+Review wind-up, contact, interrupted states and recovery at game scale. Check both boots, the face, joint overlap, clipping, and whether the opponent is visible. Keep temporary effects out of hurt boxes. Verify the final SFF and AIR in the requested engine. For a power-up compare the same input at zero meter, at activation cost and while powered. Record actual hits, damage, meter changes and any untested branches. Pause at the requested review point.
 
 ## Before rendering, identify the artwork
 
@@ -103,7 +140,7 @@ npm run engine -- render out/my-rig/guard.obone --frame 0 --out out/guard
 
 - Inspect `out/my-rig/rig.json` for warnings and check inferred attachments. Explain missing layers, alignment errors or unsuitable source art specifically. Correct placements and parent rules before continuing.
 - Compare `out/guard/0000.png` with the approved pose at the same size. Check transparency, complete edges, feet, joint overlap and draw order. For requested reviews, pause here for feedback. A correct guard establishes the setup pose. Independent motion needs a compatible authored clip.
-- Check motion at contact and recovery for joint continuity, planted feet, silhouette and loop seams before rendering a full sequence. Keep generated work in `out/`. Distinguish package validation from an in-game test.
+- Follow [weight transfer by default](#weight-transfer-by-default) from wind-up through recovery. Check motion for joint continuity, planted feet, silhouette and loop seams before rendering a full sequence. Keep generated work in `out/`. Distinguish package validation from an in-game test.
 
 ## Reviewing the rooftop round
 
