@@ -1,6 +1,6 @@
 ---
 name: character-engine
-description: Create an original fighter from a brief or reference image, guide the first guard drawing, render the included Three.js fighters, prepare transparent PNG cutouts, check artwork before rendering, build and review OpenBone rigs, render individual poses and animated sprite sequences, and export AnimSpec packs or playable fighting game characters, including MUGEN 1.1 sprite and throw checks, IKEMEN GO playtests, per-fighter Kung Fu Man benchmarks and browser packs for Story Director.
+description: Create an original fighter from a brief or reference image, guide the first guard drawing, render the included Three.js fighters, prepare transparent PNG cutouts, check artwork before rendering, build and review OpenBone rigs, render individual poses and animated sprite sequences, and export AnimSpec packs or playable fighting game characters, including mixed fighting styles, MUGEN 1.1 sprite and throw checks, IKEMEN GO playtests, per-fighter Kung Fu Man benchmarks and browser packs for Story Director.
 ---
 
 # Character Engine
@@ -9,7 +9,9 @@ Use a checkout with Node.js 24 and run commands from its root. Read README.md fo
 
 ## Optional combat mechanics
 
-Keep the base kit unchanged. For a reviewed Story Director mechanics plan, check the fighter and engine support in [the mechanics guide](src/mechanics/README.md). Apply any voice pack before compiling a separate IKEMEN GO variant. The first adapter covers Vesper’s transformation and air combo. Show the normal and changed forms with the same inputs. Test above and at the threshold, then on hit, block and miss. Report design-only rules and outstanding FightCheck findings. Keep team mechanics separate until tested with reserve fighters.
+Use [the mechanics guide](src/mechanics/README.md). Keep base kits unchanged and apply voice packs first. For mixed fighting styles, use Story Director’s reviewed `combat-mechanics/1` plan and `npm run mechanics:pack -- PLAN.json KIT_ROOT --roster --out NEW_FOLDER`. Verify the style and adapter for every selected fighter. Arin can use powerhouse. Vesper can use crossover or patina. Other combinations remain proposals.
+
+Test both sides in one isolated IKEMEN GO match. Try charge release, interruption, full meter, a normal attack and the powered rush. Check the launcher on hit, guard, miss and insufficient meter. For patina, also check the health threshold and round reset. Report FightCheck findings. Separate scripted demonstrations from CPU rounds, record the inputs and engine results, and stop for review before adding more fighters. Keep team mechanics and other runtimes separate.
 
 ## Fighter Audio
 

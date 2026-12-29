@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { readSff, writeSff } from '../src/exporters/mugen/sff.ts';
-import { readRules, pack } from '../src/mechanics/pack.ts';
+import { readRules, pack, packRoster } from '../src/mechanics/pack.ts';
 import { compileStates } from '../src/mechanics/states.ts';
 
 const support = 'ikemen-kit';
@@ -103,4 +103,75 @@ test('pack adds an anchored alternate sprite, retains originals and refuses to o
   assert.equal(String(await readFile(join(input, 'od_vesper.cns'))), cns);
   await assert.rejects(pack(file, input, 'vesper', out), /exists/);
   await assert.rejects(pack(file, input, 'vesper', root), /exists/);
+});
+
+const charge = { support, powerPerTick: 32, durationTicks: 360, normalDamagePercent: 120 };
+const mixed = {
+  format: 'combat-mechanics/1',
+  mode: 'mixed',
+  fighters: {
+    arin: { style: 'powerhouse', rules: { 'energy-charge': charge } },
+    vesper: { style: 'crossover', rules: { 'air-combo': { support } } },
+  },
+  team: {},
+};
+test('mixed plans reject mismatched styles, design-only proposals and invalid charge settings', () => {
+  assert.equal(readRules(mixed, 'arin').charge.powerPerTick, 32);
+  assert.equal(readRules(mixed, 'vesper').charge, undefined);
+  const invalid = structuredClone(mixed);
+  invalid.fighters.arin.style = 'crossover';
+  assert.throws(() => readRules(invalid, 'arin'), /Style/);
+  invalid.fighters.arin.style = 'powerhouse';
+  invalid.fighters.arin.rules['energy-charge'].durationTicks = '300\nv = 1';
+  assert.throws(() => readRules(invalid, 'arin'), /integer/);
+  invalid.fighters.arin.rules['energy-charge'].support = 'design-only';
+  assert.throws(() => readRules(invalid, 'arin'), /Unsupported/);
+  invalid.fighters.vesper.rules = structuredClone(mixed.fighters.arin.rules);
+  assert.throws(() => readRules(invalid, 'vesper'), /Unsupported/);
+});
+
+test('one mixed export builds two isolated kits and rolls back an incomplete roster', async (t) => {
+  const root = await mkdtemp(join(tmpdir(), 'ofl-mixed-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const file = join(root, 'story.json'),
+    out = join(root, 'match');
+  await writeFile(file, JSON.stringify({ mechanics: mixed }));
+  async function kit(id, src, commands, air) {
+    const name = 'od_' + id;
+    const dir = join(root, name);
+    await mkdir(dir);
+    for (const [ext, data] of Object.entries({
+      cns: src,
+      cmd: commands,
+      air,
+      def: id,
+      snd: id,
+      sff: id,
+    }))
+      await writeFile(join(dir, name + '.' + ext), data);
+  }
+  const arin =
+    '[Statedef -3]\nadd = 40,24,0\n[State 3000, Activate]\ntype = VarSet\ntrigger1 = Time = 14\nv = 1\nvalue = 360\n' +
+    [200, 210, 220, 230].map((id) => '[Statedef ' + id + ']\ndamage = 44,0\n').join('') +
+    '[Statedef 3100]\n[State 3100, Exit Rush IV]\n';
+  await kit('arin', arin, '[Statedef -1]\n', '[Begin Action 3000]\n[Begin Action 3010]');
+  await assert.rejects(packRoster(file, root, out), /ENOENT/);
+  await kit('vesper', cns, cmd, '[Begin Action 3100]\n' + '10, 3, 0, 0, 1\n'.repeat(230));
+  const results = await packRoster(file, root, out);
+  assert.equal(results.length, 2);
+  const output = (id, ext) => readFile(join(out, 'od_' + id, 'od_' + id + '.' + ext), 'utf8');
+  const a = await output('arin', 'cns'),
+    v = await output('vesper', 'cns');
+  assert.match(a, /\[Statedef 3300\]/);
+  assert.match(a, /type = PowerAdd\ntrigger1 = 1\nvalue = 32/);
+  assert.match(a, /damage = IfElse\(var\(1\)>0,53,44\),0/);
+  assert.match(await output('arin', 'cmd'), /command = \/c/);
+  assert.doesNotMatch(a, /\[Statedef 3200\]/);
+  assert.doesNotMatch(v, /\[Statedef 3300\]/);
+  assert.match(v, /poweradd = -1000/);
+  assert.match(await output('vesper', 'cmd'), /MoveHit/);
+  assert.equal(await output('vesper', 'snd'), 'vesper');
+  assert.equal(await output('arin', 'snd'), 'arin');
+  await assert.rejects(packRoster(file, root, out), /EEXIST/);
+  assert.equal(await output('arin', 'cns'), a);
 });

@@ -1,5 +1,40 @@
 # Optional mechanics for IKEMEN GO
 
+## Mix two styles
+
+Use Node 24, the reviewed [Story Director](https://github.com/open-fighter-labs/story-director) plan and trusted illustrated kits. Start in Story Director.
+
+```sh
+python3 -m story_director --file examples/the-open-door/story.json mechanics --mechanics mixed --fighter-style arin=powerhouse --fighter-style vesper=crossover --out private/mixed.json
+```
+
+In Character Engine, place the original voiced folders `od_arin` and `od_vesper` side by side under `private/kits`. Each folder needs its six matching files. The source kits and game are separate from these repositories.
+
+```sh
+npm ci
+npm run mechanics:pack -- ../story-director/private/mixed.json private/kits --roster --out out/mixed
+```
+
+Use a fresh output folder. The command validates the selected adapters, builds each fighter independently and removes the new partial build on failure. A mixed draft with embedded mechanics also works. For a single kit, use its own folder and `--fighter arin` or `--fighter vesper` instead of the parent and `--roster`. Install the two output folders under `chars` in a private IKEMEN GO copy.
+
+- **Arin · powerhouse.** Hold C to gain 32 power per tick. Release or take a hit to stop. Full meter spends 3,000 power and activates a gold aura. Normal attacks deal 120% damage for 360 active ticks, rounded to whole numbers. B consumes the form for the existing powered Exit Rush. It receives no extra multiplier. Tune `powerPerTick` from 10 to 60, `durationTicks` from 60 to 600 and `normalDamagePercent` from 101 to 150. The charge uses state 3300 and Arin’s existing animations and sound.
+- **Vesper · crossover.** Land Z and press X during the hit. State 3200 spends 1,000 power and follows with four palm strikes. A block, miss or insufficient meter leaves the follow-up locked. B remains his reversal. This style keeps his original armor. Use `vesper=patina` for the alternate low-health form described below.
+
+### Review in IKEMEN GO
+
+Start both fighters at full life and zero power. With the Open Door stage installed, run the engine with `-p1 od_arin -p2 od_vesper -s stages/open_door.def -rounds 1 -time 60 -p1.ai 8 -p2.ai 8 -nomusic` for a separate CPU round. AI results vary.
+
+For a repeatable showcase use a 22-second round, both AI settings off and the following AssertInput schedule during RoundState 2. These GameTime ticks assume the first active tick is 156. Adjust for other intros. Intervals include the endpoints. Hold individual buttons for two ticks. Uppercase F and B are relative directions, lowercase letters are attack buttons.
+
+| Fighter | Scripted inputs |
+| --- | --- |
+| Arin | F 170–189, c 199–246, B 265–280, c 292–352, F 419–441, x 450, F 476–489, b 496, F 866–882, F 1108–1140, x 1147 |
+| Vesper | F 170–195, x 225, B 270–292, F 389–420, F 870–887, z 895, x 910, x 914, F 1020–1085, b 1144 |
+
+Vesper interrupted the first charge. Arin’s second attempt led to a 53-damage jab and a 16-hit rush. Vesper’s five-hit launch and ten-hit reversal left Arin at 541 life and Vesper at 539 at time. Separate checks confirmed early release, misses, guarding and insufficient meter. After the form expired, Arin’s jab returned from 53 damage to 44. In the recorded level 8 CPU match Vesper won by knockout with 319 life. These are functional checks. The sample is too small to assess balance. FightCheck passed Arin and flagged the two existing Vesper issues below. No other roster members or browser builds were tested.
+
+## Patina Break
+
 The first adapter targets the illustrated, voiced `od_vesper` kit from *The Open Door*. It needs that local six-file fighter folder and Node 24. The private character art, audio and engine are separate from this code. Use a trusted kit with the original palm states and RGBA SFF v2.01. Apply Fighter Audio first. Keep the original MUGEN build for comparison.
 
 From a Story Director checkout, export a reviewed plan.
