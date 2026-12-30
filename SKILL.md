@@ -1,6 +1,6 @@
 ---
 name: character-engine
-description: Create an original fighter from a brief or reference image, guide the first guard drawing, render the included Three.js fighters, prepare transparent PNG cutouts, check artwork before rendering, build and review OpenBone rigs with weight transfer, render individual poses and animated sprite sequences, and export AnimSpec packs or playable fighting game characters, including mixed fighting styles, MUGEN 1.1 sprite and throw checks, IKEMEN GO playtests, per-fighter Kung Fu Man benchmarks and browser packs for Story Director.
+description: Create an original fighter from a brief or reference image, guide the first guard drawing, render the included Three.js fighters, prepare transparent PNG cutouts, check artwork before rendering, build and review OpenBone rigs with weight transfer, render individual poses and animated sprite sequences, and export AnimSpec packs or playable fighting game characters, including mixed fighting styles, MUGEN 1.1 sprite and throw checks, IKEMEN GO playtests, per-fighter Kung Fu Man benchmarks, story-aware Fighter Lab balance reviews and browser packs for Story Director.
 ---
 
 # Character Engine
@@ -50,6 +50,14 @@ For every new playable fighter, target MUGEN 1.1 and IKEMEN GO unless the user r
 1. Read the [shared benchmark](benchmark/README.md). Reuse or create one fighter-profile/1 per character. Preserve requested combo and power levels, a measurable hit target and the actual CNS state mappings. Treat settings as design intent. Never impose Arin’s targets on another fighter.
 2. After the controlled throw, use `benchmark check`, then `benchmark smoke` for one round and `benchmark run` for ten more against stock Kung Fu Man. Use separate output directories. Use five fights per side and capture video for review. Run `benchmark verify` on each evidence directory. Keep all results, including losses and draws.
 3. Review guard, recovery, specials, power-ups, combination length, warnings and camera behavior. Report missing observations separately from actual failures. Preserve the profile with the report and supply the evidence directory to Story Director. Keep qualification outside the story. At a requested checkpoint, stop for review before the next fighter.
+
+## Review balance in Fighter Lab
+
+1. Before judging the score, read the fighter's current story scene and profile. Prepare a [story card](examples/the-open-door/arin.story.json) using the creator's intent. Separate canon from proposed matchup expectations. Use `open` when uncertain. A struggling novice can lose every round and a champion can win them all. Never infer a combat penalty from an emotional weakness alone.
+2. Follow [Fighter Lab](fighter_lab/README.md). Run `npm run fighter-lab -- <ten-round-directory> --story <card.json> --out <new-directory>`. Keep the smoke round separate. Add `--replays` when recordings are available. Keep benchmark evidence, technical warnings, optional certification and story outcomes independent.
+3. As the AI reviewer, use `brief.json` and inspect the cited fights when available. Write a separate response using its template. Contrast specific rounds and cite moves, combo target, power, defense and differences between P1 and P2 where relevant. Describe missing evidence and propose a focused test. Never invent a win target, certify from a score or hide a defect behind story intent.
+4. Render another review with `--advice <response.json>`. Ask the creator how the matchup should feel and which skill to protect or change. Leave the decision pending until the creator responds. Only import their own export with `--decision`. Never choose for them. Stop here at a requested review checkpoint.
+5. Preserve the original build. If the creator requests a change, vary one thing, rerun the same checks on a copy and compare the evidence. Keep the story card specific to this fighter and chapter.
 
 ## Hand off a browser roster to Story Director
 

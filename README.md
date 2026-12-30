@@ -18,6 +18,10 @@ Create an editable OpenBone rig from layered PNG artwork, check a motion against
 
 [Watch the full round](https://raw.githubusercontent.com/open-fighter-labs/character-engine/main/docs/rooftop.mp4) · [Fight choreography](examples/renzo/fight/round.mjs) · [Render on GitHub](https://github.com/open-fighter-labs/character-engine/actions/workflows/character.yml)
 
+## Review strength and skills with Fighter Lab
+
+[Open the Fighter Lab guide](fighter_lab/README.md) to compare ten fights with the fighter’s story, inspect specific rounds and invite an AI opinion. The creator chooses whether to keep, adjust or retest. [Arin’s story card](examples/the-open-door/arin.story.json) shows how a champion can struggle to accept help while remaining a strong boxer.
+
 ## Benchmark one fighter
 
 **Start every new fighter against stock Kung Fu Man.** After solo review and a static FightCheck scan, check the throw, guard and recovery. Run one level-8 CPU round (`smoke`), then ten separate rounds (`run`) before roster tests. Keep any explicitly requested early matchup separate as a visual preview. See the [testing order](SKILL.md#first-opponent-for-every-new-fighter).
