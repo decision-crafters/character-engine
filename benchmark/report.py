@@ -60,6 +60,18 @@ def validate_profile(p):
 
 def snapshot(game, fighter, profile, *, smoke=False):
     validate_profile(profile)
+    if fighter.name != profile["folder"]:
+        raise ValueError("Profile does not match fighter folder")
+    kind = SMOKE if smoke else FORMAT
+    return dict(format=kind, profile=profile, settings=RULES[kind],
+                **identity(game, fighter, profile["engineName"]))
+
+
+def identity(game, fighter, engine_name):
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}", fighter.name) or (
+        fighter.name.lower() == "kfm" or engine_name.casefold() == KFM.casefold()
+    ):
+        raise ValueError("Expected a distinct challenger")
     for file in (
         game / "Ikemen_GO_Linux",
         game / "chars/kfm/kfm.def",
@@ -69,15 +81,13 @@ def snapshot(game, fighter, profile, *, smoke=False):
     ):
         if not file.is_file():
             raise FileNotFoundError(file)
-    for folder, expected in [(fighter, profile["engineName"]), (game / "chars/kfm", KFM)]:
+    for folder, expected in [(fighter, engine_name), (game / "chars/kfm", KFM)]:
         definition = (folder / (folder.name + ".def")).read_text(
             encoding="utf-8-sig", errors="replace"
         )
         match = re.search(r'(?im)^\s*name\s*=\s*"?([^";\n\r]+)', definition)
         if not match or match[1].strip() != expected:
             raise ValueError("Unexpected internal fighter name for " + folder.name)
-    if fighter.name != profile["folder"]:
-        raise ValueError("Profile does not match fighter folder")
 
     def files(folder):
         return {
@@ -97,11 +107,7 @@ def snapshot(game, fighter, profile, *, smoke=False):
         "external/script/debug.lua",
         "save/config.ini",
     ]
-    kind = SMOKE if smoke else FORMAT
     return dict(
-        format=kind,
-        profile=profile,
-        settings=RULES[kind],
         sprites=coverage,
         fighterFiles=files(fighter),
         opponentFiles=files(game / "chars/kfm"),

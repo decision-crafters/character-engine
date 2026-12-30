@@ -1,6 +1,6 @@
 ---
 name: character-engine
-description: Create an original fighter from a brief or reference image, guide the first guard drawing, render the included Three.js fighters, prepare transparent PNG cutouts, check artwork before rendering, build and review OpenBone rigs with weight transfer, render individual poses and animated sprite sequences, and export AnimSpec packs or playable fighting game characters, including mixed fighting styles, MUGEN 1.1 sprite and throw checks, IKEMEN GO playtests, per-fighter Kung Fu Man benchmarks, story-aware Fighter Lab balance reviews and browser packs for Story Director.
+description: Create an original fighter from a brief or reference image, guide the first guard drawing, render the included Three.js fighters, prepare transparent PNG cutouts, check artwork before rendering, build and review OpenBone rigs with weight transfer, render individual poses and animated sprite sequences, and export AnimSpec packs or playable fighting game characters, including mixed fighting styles, required reaction sprites, strict FightCheck scans, automated Kung Fu Man throws, IKEMEN GO playtests, per-fighter Kung Fu Man benchmarks, story-aware Fighter Lab balance reviews and browser packs for Story Director.
 ---
 
 # Character Engine
@@ -11,8 +11,8 @@ Use a checkout with Node.js 24 and run commands from its root. Read README.md fo
 
 Default to **stock Kung Fu Man (`kfm`) first** for IKEMEN GO gameplay, including new bosses, variants and roster members. Test one fighter at a time. Solo artwork and motion review can come first.
 
-1. Run a static [FightCheck scan](https://github.com/open-fighter-labs/fightcheck) and inspect the 63 required sprite IDs, including the 11 throw IDs. Resolve missing poses and check anchors.
-2. With Kung Fu Man as P1 and the challenger as P2, check guard, damage, throw action 820, landing and return to control at center and near the edge.
+1. Use the [checked export](benchmark/README.md#checked-export) for **each** fighter and each changed build, including audio, boss and mechanics variants. Use a fresh output directory outside the game. Supply the fighter’s own pose art and anchors. Never substitute another fighter’s pixels. A missing tool, missing art, a warning or a failed drill stops the export. Fix the cause and repeat.
+2. Require a strict FightCheck pass, 63/63 reaction IDs and 11/11 throw IDs, then both live throws with KFM as P1. Check the report and watch the recordings for grip alignment, limbs, release, camera cropping and recovery. Inspect guard separately. Keep the scan, inputs and logs with the exact tested build.
 3. Run one clean CPU round with the challenger as P1 against Kung Fu Man. Use level 8 on both sides, Training Room and 99 seconds. Review it separately.
 4. Run ten fresh level-8 rounds with five starts per side. Keep losses and draws. No minimum wins. Review missing observations and warnings before moving to roster matchups. Certification is optional.
 
@@ -40,15 +40,15 @@ For every new playable fighter, target MUGEN 1.1 and IKEMEN GO unless the user r
 
 1. At rig setup, follow the [default weight transfer workflow](#weight-transfer-by-default). Mark the head center, waist, and ground between the feet. Track landmarks through motion and subtract each crop offset. Save the anchors in sprite pixels. Use a ground contact point for prone art and the projected standing baseline for airborne poses.
 2. Author the 23 standard poses alongside guard, locomotion, defense, attacks, knockdown, recovery, intro and victory. Include standing high and low hits, crouching hits, falling, prone, vertical and forward throws. Review the silhouettes, joints and draw order before export. Keep both portraits and frame-level attack and hurt boxes.
-3. Use the shared exporter. It preserves supplied sprites and adds missing required keys. Any action placeholders, pose approximations or estimated anchors mean **preview only**. Replace them before release. Use `--strict-reactions` for the final indexed build or the explicit manifest command `npm run mugen:reactions` for an existing illustrated RGBA kit. Keep generated fighters and recordings outside Git.
-4. Run `npm test` and open [Throw Check](docs/throw-check.html) on the final SFF. Require 63 distinct required sprite IDs and 11 Kung Fu Throw IDs. Check anchors visually. Numbered AIR actions cannot supply missing SFF entries.
-5. Test one fighter at a time in IKEMEN GO. Use stock Kung Fu Man as P1 and the new fighter as P2. Walk to touching distance and hold forward plus Y (default P1 keyboard S). Verify action 820, every lift and release pose, fall, damage and return to control. Check stage edges and repeat on the Training Room stage if the camera clips. Use the separate CPU checks below. Never force the winner.
+3. For indexed art set `IKEMEN_GAME` to the trusted game path and use `npm run engine -- mugen frames.json --strict-reactions --record --out out/build/chars`. Use `--preview` only for an explicitly untested draft. Any placeholder action, reused pose or estimated anchor remains preview only.
+4. For existing illustrated kits, keep the 23 reviewed PNGs and `reactions.json` beside the fighter in `<id>.reactions/`. Use `npm run fighter:prepare -- --game "$IKEMEN_GAME" --fighter path/to/medic --out out/build/chars --record` with the actual folder name. Use `--reactions FILE` for a separate manifest. Existing complete kits need no manifest. Keep originals intact.
+5. Run `npm test` and `python3 -m unittest discover -s tests`. Review `out/build/chars.checks/<id>/preflight/report.json` and [Throw Check](docs/throw-check.html) on the final SFF. KFM’s 13 action elements use 11 distinct sprite IDs. Check both forward throws for damage, landing, getting up and a response to new movement input. A static scan or an AIR action alone cannot establish that the poses work. Keep generated fighters and recordings outside Git.
 6. Provide the fighter, replay and compatibility report for review before moving to the next fighter when requested. Report native MUGEN 1.1 and Fighter Factory results separately. A sprite count, browser demo or IKEMEN GO run alone cannot establish universal compatibility.
 
 ## Benchmark every new playable fighter
 
 1. Read the [shared benchmark](benchmark/README.md). Reuse or create one fighter-profile/1 per character. Preserve requested combo and power levels, a measurable hit target and the actual CNS state mappings. Treat settings as design intent. Never impose Arin’s targets on another fighter.
-2. After the controlled throw, use `benchmark check`, then `benchmark smoke` for one round and `benchmark run` for ten more against stock Kung Fu Man. Use separate output directories. Use five fights per side and capture video for review. Run `benchmark verify` on each evidence directory. Keep all results, including losses and draws.
+2. Use `benchmark smoke` for one round and `benchmark run` for ten more against stock Kung Fu Man. Each command reruns the strict scan and both controlled throws before CPU play. Use separate output directories. Use five fights per side and capture video for review. Run `benchmark verify` on each evidence directory. Keep all results, including losses and draws.
 3. Review guard, recovery, specials, power-ups, combination length, warnings and camera behavior. Report missing observations separately from actual failures. Preserve the profile with the report and supply the evidence directory to Story Director. Keep qualification outside the story. At a requested checkpoint, stop for review before the next fighter.
 
 ## Review balance in Fighter Lab
@@ -167,4 +167,4 @@ Run `npm run combo` for the solo sequence or `npm run fight` for the full mirror
 
 ## Reviewing a playable character
 
-Review each new animation at contact and recovery before packaging it. Check foot placement and air motion at game scale. Inspect the rig-derived attack and body boxes in the move lab. For an existing Three-Fighter render use `npm run engine -- mugen path/to/frames.json --id fighter_name`. Report the placeholder actions explicitly. Run the Linux input and CPU round tests separately. Record the exact tested engine and distinguish native MUGEN and Fighter Factory checks from Ikemen GO results.
+Review each new animation at contact and recovery before packaging it. Check foot placement and air motion at game scale. Inspect the rig-derived attack and body boxes in the move lab. For an existing Three-Fighter render use `npm run engine -- mugen path/to/frames.json --id fighter_name --game "$IKEMEN_GAME" --strict-reactions --record`. Report the placeholder actions explicitly. Run the Linux input and CPU round tests separately. Record the exact tested engine and distinguish native MUGEN and Fighter Factory checks from Ikemen GO results.

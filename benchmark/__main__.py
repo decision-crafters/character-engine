@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
+from .preflight import gate, prepare_kit
 from .report import snapshot, summarize, write_report
 from .runner import run_series
 
@@ -12,11 +14,14 @@ from .runner import run_series
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ["check", "smoke", "run"]:
+    for name in ["prepare", "check", "smoke", "run"]:
         command = commands.add_parser(name)
         command.add_argument("--game", required=True, type=Path)
         command.add_argument("--fighter", required=True, type=Path)
-        command.add_argument("--profile", required=True, type=Path)
+        if name == "prepare":
+            command.add_argument("--reactions", type=Path)
+        else:
+            command.add_argument("--profile", required=True, type=Path)
         if name != "check":
             command.add_argument("--out", type=Path, required=True)
             command.add_argument("--record", action="store_true")
@@ -31,18 +36,26 @@ def main():
             if report != json.loads((args.directory / "report.json").read_text()):
                 raise ValueError("Report does not match saved inputs")
             output = report["summary"]
+        elif args.command == "prepare":
+            output = prepare_kit(args.game.resolve(), args.fighter.resolve(), args.out.resolve(),
+                                 args.reactions, args.record)
         else:
             profile = json.loads(args.profile.read_text())
             game, fighter = args.game.resolve(), args.fighter.resolve()
             smoke = args.command == "smoke"
             manifest = snapshot(game, fighter, profile, smoke=smoke)
             if args.command == "check":
-                output = manifest
+                with tempfile.TemporaryDirectory() as tmp:
+                    output = gate(game, fighter, Path(tmp) / "checks")
+                output.update(manifest)
             else:
                 root = args.out.resolve()
                 if root.is_relative_to(game) or root.is_relative_to(fighter):
                     raise ValueError("Use a new output directory outside the game and fighter")
                 root.mkdir(parents=True)
+                checked = gate(game, fighter, root / "preflight", args.record)
+                if any(checked[k] != manifest[k] for k in ("fighterFiles", "opponentFiles", "runtime")):
+                    raise ValueError("Build changed since benchmark snapshot")
                 (root / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
                 run_series(game, fighter, root, getattr(args, "jobs", 1), args.record, smoke=smoke)
                 if snapshot(game, fighter, profile, smoke=smoke) != manifest:
