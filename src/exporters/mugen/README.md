@@ -6,7 +6,7 @@ The exporter builds a folder for one fighter from indexed sprites and timed acti
 
 ## Import an existing Three-Fighter render
 
-Run from the Character Engine root with a trusted local render directory.
+Run from the Character Engine root with a trusted local render directory. Set `IKEMEN_GAME` and install the [checked export prerequisites](../../../benchmark/README.md#checked-export) first. All normal disk exports require strict FightCheck and two controlled throws. Use a fresh destination. Add `--record` for video or `--preview` for an untested offline draft. The TypeScript fourth argument accepts `{game, record, preview}`. In-memory `compile` only builds files. Estimates and action placeholders still need artwork review, even when a runtime check passes.
 
 ```sh
 npm run engine -- mugen ../render/frames.json --id my_fighter --out out/ikemen/chars
@@ -83,7 +83,7 @@ For a trusted Character Engine SFF v2 with unlinked format 12 RGBA PNGs and one 
 Use simple filenames without paths. For existing base poses needing variants, supply just the missing anchor data. Group 5020 only needs file and axis when missing. The command refuses to replace an existing file or pose. It normalizes the unused zero palette in legacy RGBA packs.
 
 ```sh
-npm run mugen:reactions -- original.sff reactions.json reviewed.sff
+npm run fighter:prepare -- --game "$IKEMEN_GAME" --fighter work/medic --reactions reactions.json --out out/release/chars --record
 ```
 
-Open [Throw Check](../../../docs/throw-check.html) locally. Check the final file, then put it under the original DEF sprite filename in a **copy** of the fighter. Test P1 Kung Fu Man holding forward plus Y (keyboard S) at point-blank range against P2. Inspect the grip, airborne flip, ground contact, damage and recovery. Run a clean CPU round separately. Neither this command nor the checker certifies native MUGEN or editor compatibility.
+Open [Throw Check](../../../docs/throw-check.html) locally. The checked command builds a new copy and tests P1 Kung Fu Man holding forward plus Y at point-blank range against P2. The low-level `mugen:reactions` utility only builds a sprite archive. Inspect the grip, airborne flip, ground contact, damage and recovery. Run a clean CPU round separately. Neither this command nor the checker certifies native MUGEN or editor compatibility.

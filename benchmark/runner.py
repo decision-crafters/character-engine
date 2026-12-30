@@ -22,7 +22,7 @@ PROBE = """
 """
 
 
-def prepare(game, fighter, dest):
+def prepare(game, fighter, dest, probe=PROBE):
     for name in ["data", "external", "font", "stages", "sound", "video", "lib"]:
         if (game / name).is_dir():
             shutil.copytree(game / name, dest / name)
@@ -37,7 +37,7 @@ def prepare(game, fighter, dest):
     text = debug.read_text()
     if text.count("function loop()") != 1 or "CEFRAME" in text:
         raise ValueError("Expected stock IKEMEN GO debug.lua with one loop()")
-    debug.write_text(text.replace("function loop()", "function loop()\n" + PROBE))
+    debug.write_text(text.replace("function loop()", "function loop()\n" + probe))
 
 
 @contextmanager
@@ -66,6 +66,52 @@ def display():
         os.close(read_fd)
         server.terminate()
         server.wait(timeout=10)
+
+
+@contextmanager
+def capture(folder, screen, record):
+    video = None
+    if record:
+        video = subprocess.Popen(
+            [
+                "ffmpeg",
+                "-nostdin",
+                "-loglevel",
+                "error",
+                "-f",
+                "x11grab",
+                "-draw_mouse",
+                "0",
+                "-framerate",
+                "30",
+                "-video_size",
+                "640x480",
+                "-i",
+                screen + "+0,0",
+                "-an",
+                "-c:v",
+                "libx264",
+                "-threads",
+                "1",
+                "-preset",
+                "ultrafast",
+                "-crf",
+                "17",
+                "-pix_fmt",
+                "yuv420p",
+                str(folder / "fight.mkv"),
+            ]
+        )
+    try:
+        yield
+    finally:
+        if video is not None:
+            video.send_signal(signal.SIGINT)
+            video.wait(timeout=20)
+    if record and (
+        not (folder / "fight.mkv").is_file() or (folder / "fight.mkv").stat().st_size < 1024
+    ):
+        raise RuntimeError(f"Capture failed in {folder}")
 
 
 def fight(game, fighter, root, n, record):
@@ -112,39 +158,7 @@ def fight(game, fighter, root, n, record):
                 SDL_AUDIODRIVER="dummy",
                 LP_NUM_THREADS="1",
             )
-            video = None
-            if record:
-                video = subprocess.Popen(
-                    [
-                        "ffmpeg",
-                        "-nostdin",
-                        "-loglevel",
-                        "error",
-                        "-f",
-                        "x11grab",
-                        "-draw_mouse",
-                        "0",
-                        "-framerate",
-                        "30",
-                        "-video_size",
-                        "640x480",
-                        "-i",
-                        screen + "+0,0",
-                        "-an",
-                        "-c:v",
-                        "libx264",
-                        "-threads",
-                        "1",
-                        "-preset",
-                        "ultrafast",
-                        "-crf",
-                        "17",
-                        "-pix_fmt",
-                        "yuv420p",
-                        str(folder / "fight.mkv"),
-                    ]
-                )
-            try:
+            with capture(folder, screen, record):
                 subprocess.run(
                     args,
                     cwd=dest,
@@ -154,15 +168,7 @@ def fight(game, fighter, root, n, record):
                     timeout=240,
                     check=True,
                 )
-            finally:
-                if video is not None:
-                    video.send_signal(signal.SIGINT)
-                    video.wait(timeout=20)
         shutil.copyfile(dest / "result.txt", folder / "result.txt")
-    if record and (
-        not (folder / "fight.mkv").is_file() or (folder / "fight.mkv").stat().st_size < 1024
-    ):
-        raise RuntimeError(f"Capture failed in {folder}")
     print(f"Finished {folder.name} ({players[0]} vs {players[1]})", flush=True)
 
 

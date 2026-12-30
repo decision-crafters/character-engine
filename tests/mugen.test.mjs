@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { compile } from '../src/exporters/mugen/index.ts';
+import { compile, exportFighter } from '../src/exporters/mugen/index.ts';
 import { readSff, writeSff } from '../src/exporters/mugen/sff.ts';
 import { encodeIndexedPng } from '../src/exporters/mugen/png.ts';
 import { commonActions } from '../src/exporters/mugen/validate.ts';
@@ -289,4 +289,17 @@ test('an authored audio profile replaces the legacy pair and keeps normal damage
   assert.ok(voice.cns.indexOf('type = PlaySnd') < voice.cns.indexOf('type = HitDef'));
   assert.equal(voice.snd.readUInt32LE(16), 3);
   assert.throws(() => compile({ ...f, audio, sounds: clips }), /either audio or sounds/);
+});
+test('disk exports require preflight by default and keep offline drafts untested', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'ce-preflight-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  await assert.rejects(exportFighter(fixture(), dir, false, { game: '' }), /IKEMEN_GAME/);
+  const draft = await exportFighter(fixture(), dir, false, { preview: true });
+  assert.equal(draft.preflight, 'untested');
+  assert.deepEqual(checkRequired(readSff(await readFile(join(draft.dir, 'brass.sff'))).sprites), []);
+  assert.match(
+    await readFile(join(draft.dir, 'brass.cns'), 'utf8'),
+    /\[State 180, Hold victory pose\]\ntype = Null/,
+  );
+  await assert.rejects(exportFighter(fixture(), dir, false, { preview: true }), /EEXIST/);
 });

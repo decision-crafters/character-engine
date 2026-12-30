@@ -213,6 +213,10 @@ physics = S
 ctrl = 0
 anim = 180
 velset = 0,0
+
+[State 180, Hold victory pose]
+type = Null
+trigger1 = 1
 ` + f.moves.map((m) => attack(m, f)).join('')
   );
 }

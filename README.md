@@ -32,7 +32,7 @@ Create an editable OpenBone rig from layered PNG artwork, check a motion against
 
 [Open Throw Check on GitHub Pages](https://open-fighter-labs.github.io/character-engine/throw-check.html) or download [the standalone HTML file](docs/throw-check.html) and open it in a browser. Choose an extracted SFF v2 file to check the 63 required sprite IDs and the 11 used by Kung Fu Man’s throw. Files stay on your device. Review anchors and poses in game even when all IDs are present.
 
-The [MUGEN exporter](src/exporters/mugen/) adds missing entries by default and reports approximations. For a release, supply the actual pose art and anchors, use strict reaction checks, then test the fighter against an independent opponent.
+**[Prepare a playable fighter](benchmark/README.md#checked-export)** with `npm run fighter:prepare` for an existing kit or the [MUGEN exporter](src/exporters/mugen/) for indexed art. The default disk export checks reaction coverage, runs strict FightCheck and tests two live Kung Fu Man throws before writing the playable folder. Use the fighter’s own reviewed poses and anchors for release. Indexed approximations remain drafts.
 
 ## Export fighters for a browser game
 
@@ -58,7 +58,7 @@ The fighters use the rooftop artwork and motion clips. Ikemen GO handles movemen
 
 ### Rebuild and test
 
-After the local setup below, build both fighters with Node.js 24 and Chromium.
+Complete the local setup and [checked export prerequisites](benchmark/README.md#checked-export) first. Set `IKEMEN_GAME` and use fresh output folders when rebuilding with Node.js 24 and Chromium.
 
 ```sh
 npm run ikemen
