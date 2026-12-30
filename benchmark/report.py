@@ -9,8 +9,10 @@ from .sheet import sheet
 import subprocess
 
 FORMAT = "kfm-benchmark/1"
+SMOKE = "kfm-smoke/1"
 KFM = "Kung Fu Man"
 SETTINGS = dict(opponent=KFM, aiLevel=8, rounds=10, seconds=99, stage="stages/stage0.def")
+RULES = {FORMAT: SETTINGS, SMOKE: dict(SETTINGS, rounds=1)}
 
 
 def digest(path):
@@ -56,7 +58,7 @@ def validate_profile(p):
     return p
 
 
-def snapshot(game, fighter, profile):
+def snapshot(game, fighter, profile, *, smoke=False):
     validate_profile(profile)
     for file in (
         game / "Ikemen_GO_Linux",
@@ -95,10 +97,11 @@ def snapshot(game, fighter, profile):
         "external/script/debug.lua",
         "save/config.ini",
     ]
+    kind = SMOKE if smoke else FORMAT
     return dict(
-        format=FORMAT,
+        format=kind,
         profile=profile,
-        settings=SETTINGS,
+        settings=RULES[kind],
         sprites=coverage,
         fighterFiles=files(fighter),
         opponentFiles=files(game / "chars/kfm"),
@@ -223,12 +226,13 @@ def observe(text, side, p):
 
 def summarize(root, manifest):
     profile = validate_profile(manifest["profile"])
-    if manifest["format"] != FORMAT or manifest["settings"] != SETTINGS:
+    rules = RULES.get(manifest["format"])
+    if not rules or manifest["settings"] != rules:
         raise ValueError("Unexpected benchmark version or rules")
     rounds = []
     warnings = set()
     traces = set()
-    for i in range(1, 11):
+    for i in range(1, rules["rounds"] + 1):
         folder = root / f"round-{i:02d}"
         log = folder / "result.txt"
         trace = folder / "engine.log"
@@ -257,7 +261,7 @@ def summarize(root, manifest):
     }
     total.update(
         wins=wins,
-        losses=10 - wins - draws,
+        losses=len(rounds) - wins - draws,
         draws=draws,
         winsBySide=[sum(r["outcome"] == "win" and r["side"] == s for r in rounds) for s in [1, 2]],
         maxCombo=max(r["maxCombo"] for r in rounds),

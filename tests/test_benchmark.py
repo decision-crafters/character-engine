@@ -124,3 +124,58 @@ class BenchmarkTests(unittest.TestCase):
         prepare(game, fighter, dest)
         self.assertIn("CEFRAME", (dest / lua).read_text())
         self.assertNotIn("CEFRAME", (game / lua).read_text())
+
+    def test_first_fight_has_its_own_format_and_no_benchmark_credit(self):
+        m = dict(format=report.SMOKE, settings=dict(report.SETTINGS, rounds=1),
+                 profile=self.p, sprites={"required": 63, "throw": 11})
+        folder = self.root / "round-01"
+        folder.mkdir()
+        (folder / "result.txt").write_text(self.match(1))
+        (folder / "engine.log").write_text(self.trace(1))
+        summary = report.write_report(self.root, m)
+        self.assertEqual((summary["wins"], summary["losses"]), (1, 0))
+        html = (self.root / "review.html").read_text()
+        self.assertIn("benchmark pending", html)
+        self.assertIn("1/1", html)
+        self.assertNotIn("/10", html)
+        with self.assertRaises(ValueError):
+            report.summarize(self.root, dict(m, format=report.FORMAT))
+        with self.assertRaises(ValueError):
+            report.summarize(self.root, dict(m, settings=report.SETTINGS))
+        (folder / "result.txt").write_text(self.match(1).replace("Kung Fu Man", "Tavi"))
+        with self.assertRaises(ValueError):
+            report.summarize(self.root, m)
+
+    def test_round_defaults_to_install_kfm_and_keeps_explicit_previews(self):
+        import runpy
+        from unittest.mock import patch
+
+        game, root = self.root / "game", self.root / "export"
+        for base, name in [(game, "kfm"), (root, "kfm"), (root, "renzo_sol"), (root, "renzo_tide")]:
+            folder = base / "chars" / name
+            folder.mkdir(parents=True)
+            (folder / (name + ".def")).write_text(base.name)
+        (game / "Ikemen_GO_Linux").touch()
+        script = "examples/renzo/ikemen/round.py"
+        args = [script, str(game), "--root", str(root)]
+
+        def launch(cmd, cwd, **kwargs):
+            name = cmd[cmd.index("-p2") + 1]
+            self.assertEqual((cwd / "chars" / name / (name + ".def")).read_text(),
+                             "game" if name == "kfm" else "export")
+            log = self.match(1).replace("od_arin", "renzo_sol")
+            if name != "kfm":
+                log = log.replace("Kung Fu Man", name)
+            (cwd / "round.txt").write_text(log)
+
+        with patch("subprocess.run", side_effect=launch) as run:
+            with patch("sys.argv", args):
+                runpy.run_path(script)
+            self.assertTrue((root / "renzo_sol-vs-kfm.txt").exists())
+            with patch("sys.argv", args + ["--p2", "renzo_tide"]):
+                runpy.run_path(script)
+            self.assertTrue((root / "renzo_sol-vs-renzo_tide.txt").exists())
+            (game / "chars/kfm/kfm.def").unlink()
+            with patch("sys.argv", args), patch("sys.stderr"), self.assertRaises(SystemExit):
+                runpy.run_path(script)
+            self.assertEqual(run.call_count, 2)

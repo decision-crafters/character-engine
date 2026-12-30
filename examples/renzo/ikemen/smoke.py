@@ -11,7 +11,9 @@ import time
 
 parser = argparse.ArgumentParser()
 parser.add_argument("game", type=Path)
-parser.add_argument(
+pair = parser.add_mutually_exclusive_group(required=True)
+pair.add_argument("--renzo-pair", action="store_true", help="Script the Sol/Tide moveset regression")
+pair.add_argument(
     "--three",
     nargs=2,
     choices=["bennu", "kaia", "sable", "anvil", "lotus", "renzo"],
