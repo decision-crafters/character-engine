@@ -45,7 +45,9 @@ Run `npm run three` to rebuild all six fighters. Then use `npm run three:publish
 
 ## In-engine checks
 
-Use a trusted Linux game installation with the [match test requirements](../../README.md#rebuild-and-test). From the project root run both checks on private virtual displays.
+Use a trusted Linux game installation with the [match test requirements](../../README.md#rebuild-and-test). Use the [first-opponent workflow](../../SKILL.md#first-opponent-for-every-new-fighter) for each new export. For example, preview Bennu against stock Kung Fu Man with `xvfb-run -a python3 examples/renzo/ikemen/round.py ../Ikemen-GO --root out/three --p1 tf_bennu`. Resolve placeholders before qualifying a build.
+
+The following explicit roster pairs are subsequent input and matchup regressions. Run them from the project root on private virtual displays.
 
 ```sh
 for pair in "bennu kaia" "lotus anvil" "sable renzo"; do

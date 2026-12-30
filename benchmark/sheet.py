@@ -24,11 +24,14 @@ def sheet(data, root):
         <td class="meter"><span class="{hit}" style="width:{length / best * 100:.1f}%"></span>{length}</td>
         <td>{r["blocks"]}</td><td>{r["specialConnections"]} / {r["specials"]}</td>
         <td>{r["powerUps"]}</td><td>{r["poweredConnections"]} / {r["poweredMoves"]}</td></tr>""")
+    count = len(data["rounds"])
+    phase = "First CPU check · benchmark pending" if count == 1 else "Ten-round benchmark"
+    starts = [sum(r["side"] == side for r in data["rounds"]) for side in (1, 2)]
     cards = [
         ("Wins · losses · draws", f"{totals['wins']} – {totals['losses']} – {totals['draws']}"),
-        ("Wins as P1 · P2", " · ".join(f"{v}/5" for v in totals["winsBySide"])),
+        ("Wins as P1 · P2", " · ".join(f"{w}/{n}" if n else "—" for w, n in zip(totals["winsBySide"], starts))),
         ("Best combo", f"{totals['maxCombo']} hits"),
-        ("Target reached", f"{totals['comboTargetRounds']}/10"),
+        ("Target reached", f"{totals['comboTargetRounds']}/{count}"),
     ]
     metrics = "".join(
         f"<section>{label}<strong>{value}</strong></section>" for label, value in cards
@@ -55,6 +58,7 @@ a,.win{{color:#8af2d2}}.loss{{color:#ffb292}}.meter{{position:relative;min-width
 </style>
 <header>CHARACTER ENGINE &nbsp; / &nbsp; IKEMEN GO &nbsp; / &nbsp; CPU 8 VS 8</header>
 <h1>{name} vs Kung Fu Man</h1>
+<p>{phase}. Review the controlled throw separately. No win minimum.</p>
 <p>{escape(p["style"])} · {escape(p["combo"])} combos · {escape(p["powerUp"])} power-ups · {p["comboTarget"]}-hit target</p>
 <article>{metrics}</article><div><table>
 <tr><th>Fight</th><th>Side</th><th>Result</th><th>Life left</th><th>Sec</th>

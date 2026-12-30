@@ -7,11 +7,22 @@ description: Create an original fighter from a brief or reference image, guide t
 
 Use a checkout with Node.js 24 and run commands from its root. Read README.md for file formats and tool requirements. Use only trusted local artwork and scripts.
 
+## First opponent for every new fighter
+
+Default to **stock Kung Fu Man (`kfm`) first** for IKEMEN GO gameplay, including new bosses, variants and roster members. Test one fighter at a time. Solo artwork and motion review can come first.
+
+1. Run a static [FightCheck scan](https://github.com/open-fighter-labs/fightcheck) and inspect the 63 required sprite IDs, including the 11 throw IDs. Resolve missing poses and check anchors.
+2. With Kung Fu Man as P1 and the challenger as P2, check guard, damage, throw action 820, landing and return to control at center and near the edge.
+3. Run one clean CPU round with the challenger as P1 against Kung Fu Man. Use level 8 on both sides, Training Room and 99 seconds. Review it separately.
+4. Run ten fresh level-8 rounds with five starts per side. Keep losses and draws. No minimum wins. Review missing observations and warnings before moving to roster matchups. Certification is optional.
+
+If the creator explicitly requests another opponent for an early visual review, label it **preview only**. Leave untested checks pending. If stock KFM or IKEMEN GO is unavailable, report the gap without substituting another fighter. Keep KFM out of exported packs and story casts. Browser matches cannot satisfy desktop checks.
+
 ## Optional combat mechanics
 
 Use [the mechanics guide](src/mechanics/README.md). Keep base kits unchanged and apply voice packs first. For mixed fighting styles, use Story Director’s reviewed `combat-mechanics/1` plan and `npm run mechanics:pack -- PLAN.json KIT_ROOT --roster --out NEW_FOLDER`. Verify the style and adapter for every selected fighter. Arin can use powerhouse. Vesper can use crossover or patina. Other combinations remain proposals.
 
-Test both sides in one isolated IKEMEN GO match. Try charge release, interruption, full meter, a normal attack and the powered rush. Check the launcher on hit, guard, miss and insufficient meter. For patina, also check the health threshold and round reset. Report FightCheck findings. Separate scripted demonstrations from CPU rounds, record the inputs and engine results, and stop for review before adding more fighters. Keep team mechanics and other runtimes separate.
+After the individual KFM checks, test both sides in an isolated roster match. Try charge release, interruption, full meter, a normal attack and the powered rush. Check the launcher on hit, guard, miss and insufficient meter. For patina, also check the health threshold and round reset. Report FightCheck findings. Separate scripted demonstrations from CPU rounds, record the inputs and engine results, and stop for review before adding more fighters. Keep team mechanics and other runtimes separate.
 
 ## Gimmicks and boss frames
 
@@ -31,13 +42,13 @@ For every new playable fighter, target MUGEN 1.1 and IKEMEN GO unless the user r
 2. Author the 23 standard poses alongside guard, locomotion, defense, attacks, knockdown, recovery, intro and victory. Include standing high and low hits, crouching hits, falling, prone, vertical and forward throws. Review the silhouettes, joints and draw order before export. Keep both portraits and frame-level attack and hurt boxes.
 3. Use the shared exporter. It preserves supplied sprites and adds missing required keys. Any action placeholders, pose approximations or estimated anchors mean **preview only**. Replace them before release. Use `--strict-reactions` for the final indexed build or the explicit manifest command `npm run mugen:reactions` for an existing illustrated RGBA kit. Keep generated fighters and recordings outside Git.
 4. Run `npm test` and open [Throw Check](docs/throw-check.html) on the final SFF. Require 63 distinct required sprite IDs and 11 Kung Fu Throw IDs. Check anchors visually. Numbered AIR actions cannot supply missing SFF entries.
-5. Test one fighter at a time in IKEMEN GO. Use stock Kung Fu Man as P1 and the new fighter as P2. Walk to touching distance and hold forward plus Y (default P1 keyboard S). Verify action 820, every lift and release pose, fall, damage and return to control. Check stage edges and repeat on the Training Room stage if the camera clips. Record a separate clean CPU round through the result. Never change the opponent or force the winner.
+5. Test one fighter at a time in IKEMEN GO. Use stock Kung Fu Man as P1 and the new fighter as P2. Walk to touching distance and hold forward plus Y (default P1 keyboard S). Verify action 820, every lift and release pose, fall, damage and return to control. Check stage edges and repeat on the Training Room stage if the camera clips. Use the separate CPU checks below. Never force the winner.
 6. Provide the fighter, replay and compatibility report for review before moving to the next fighter when requested. Report native MUGEN 1.1 and Fighter Factory results separately. A sprite count, browser demo or IKEMEN GO run alone cannot establish universal compatibility.
 
 ## Benchmark every new playable fighter
 
 1. Read the [shared benchmark](benchmark/README.md). Reuse or create one fighter-profile/1 per character. Preserve requested combo and power levels, a measurable hit target and the actual CNS state mappings. Treat settings as design intent. Never impose Arin’s targets on another fighter.
-2. After the separate throw test, run the preflight and ten level-8 CPU rounds against stock Kung Fu Man. Use five fights per side and capture video for review. Run verify on the evidence directory. Keep all results, including losses and draws.
+2. After the controlled throw, use `benchmark check`, then `benchmark smoke` for one round and `benchmark run` for ten more against stock Kung Fu Man. Use separate output directories. Use five fights per side and capture video for review. Run `benchmark verify` on each evidence directory. Keep all results, including losses and draws.
 3. Review guard, recovery, specials, power-ups, combination length, warnings and camera behavior. Report missing observations separately from actual failures. Preserve the profile with the report and supply the evidence directory to Story Director. Keep qualification outside the story. At a requested checkpoint, stop for review before the next fighter.
 
 ## Hand off a browser roster to Story Director

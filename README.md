@@ -20,6 +20,8 @@ Create an editable OpenBone rig from layered PNG artwork, check a motion against
 
 ## Benchmark one fighter
 
+**Start every new fighter against stock Kung Fu Man.** After solo review and a static FightCheck scan, check the throw, guard and recovery. Run one level-8 CPU round (`smoke`), then ten separate rounds (`run`) before roster tests. Keep any explicitly requested early matchup separate as a visual preview. See the [testing order](SKILL.md#first-opponent-for-every-new-fighter).
+
 [Run the Kung Fu Man benchmark](benchmark/README.md) to test ten CPU level-8 fights with five starts on each side. Save combo and power-up preferences per fighter, review observed behavior, and hand the evidence to Story Director. [Arin’s profile](examples/the-open-door/arin.profile.json) is one example.
 
 ## Check a MUGEN fighter
@@ -63,11 +65,15 @@ The command renders the combo, reactions and a separate OpenBone clip for forwar
 The Linux match check needs a full Ikemen GO installation with `Ikemen_GO_Linux`, its screenpack, stage0, Python 3, libXtst, Xvfb and xauth. Run this from the Character Engine root on a private display.
 
 ```sh
-SDL_AUDIODRIVER=dummy LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1280x800x24" python3 examples/renzo/ikemen/smoke.py ../ikemen-install
 SDL_AUDIODRIVER=dummy LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1280x800x24" python3 examples/renzo/ikemen/round.py ../ikemen-install
+SDL_AUDIODRIVER=dummy LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1280x800x24" python3 examples/renzo/ikemen/round.py ../ikemen-install --p1 renzo_tide
+# Later, to exercise both custom movesets together
+SDL_AUDIODRIVER=dummy LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1280x800x24" python3 examples/renzo/ikemen/smoke.py ../ikemen-install --renzo-pair
 ```
 
-The input check copies the game assets and adds a read-only state probe to temporary fighter copies. It sends the default keyboard inputs, checks all twelve attacks for damage and recovery, tests jab → cross → dash and verifies the transition from knockout to victory. On the [Open Fighter Labs fork](https://github.com/open-fighter-labs/Ikemen-GO/commit/9097056ff36da9019ab7820e0e19892372ca1078), the victory pose appeared about two seconds after knockout. See `out/ikemen/checks.json` and `out/ikemen/smoke.log`. The downloadable packs omit the probes. The second command runs a clean CPU match, verifies the winner and writes the game log and results under `out/ikemen/`. Use `--p2 my_fighter` for a different opponent. Collision boxes follow sampled mesh landmarks with hand-tuned padding. Some actions still share poses. Balance, roster menus, native MUGEN 1.1 and Fighter Factory need further testing.
+The first two commands each run one CPU preview against the installation’s stock KFM and save logs in `out/ikemen/`. Use an explicit `--p2 my_fighter` for an exported opponent in a visual preview. Use the shared benchmark for verified evidence.
+
+The last command is a scripted Sol/Tide regression. The input check copies the game assets and adds a read-only state probe to temporary fighter copies. It sends the default keyboard inputs, checks all twelve attacks for damage and recovery, tests jab → cross → dash and verifies the transition from knockout to victory. On the [Open Fighter Labs fork](https://github.com/open-fighter-labs/Ikemen-GO/commit/9097056ff36da9019ab7820e0e19892372ca1078), the victory pose appeared about two seconds after knockout. See `out/ikemen/checks.json` and `out/ikemen/smoke.log`. The downloadable packs omit the probes. Collision boxes follow sampled mesh landmarks with hand-tuned padding. Some actions still share poses. Balance, roster menus, native MUGEN 1.1 and Fighter Factory need further testing.
 
 ### GitHub Pages
 

@@ -166,7 +166,7 @@ def fight(game, fighter, root, n, record):
     print(f"Finished {folder.name} ({players[0]} vs {players[1]})", flush=True)
 
 
-def run_series(game, fighter, root, jobs=1, record=False):
+def run_series(game, fighter, root, jobs=1, record=False, *, smoke=False):
     if (
         not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", fighter.name)
         or fighter.name.lower() == "kfm"
@@ -179,5 +179,8 @@ def run_series(game, fighter, root, jobs=1, record=False):
     ):
         if not path.is_file():
             raise FileNotFoundError(path)
+    if smoke:
+        fight(game, fighter, root, 1, record)
+        return
     with ThreadPoolExecutor(max_workers=jobs) as pool:
         list(pool.map(lambda n: fight(game, fighter, root, n, record), range(1, 11)))
