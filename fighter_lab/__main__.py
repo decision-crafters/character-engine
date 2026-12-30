@@ -1,0 +1,89 @@
+"""Prepare a private Fighter Lab review from a verified ten-round series."""
+
+import argparse
+from base64 import b64encode
+import json
+from pathlib import Path
+import re
+import shutil
+import subprocess
+
+from . import brief, read, review
+
+HERE = Path(__file__).resolve().parent
+
+
+def render(result, portrait=None, replays=False):
+    page = (HERE / "index.html").read_text(encoding="utf-8")
+    for face in ("anton", "manrope"):
+        font = HERE.parent / "docs" / "fonts" / (face + ".woff2")
+        page = page.replace("@" + face + "@", b64encode(font.read_bytes()).decode())
+    image = ""
+    if portrait:
+        kind = portrait.suffix[1:].lower()
+        if kind not in ("png", "webp", "jpg", "jpeg"):
+            raise ValueError("Use PNG, JPEG or WebP artwork")
+        image = "data:image/" + kind + ";base64," + b64encode(portrait.read_bytes()).decode()
+    payload = json.dumps(dict(result, portrait=image, replays=replays)).replace("<", r"\u003c")
+    return page.replace("@review@", payload)
+
+
+def replay(root, media, number):
+    name = f"round-{number:02d}"
+    source = root / name / "fight.mkv"
+    # Some IKEMEN captures include several seconds of black during startup.
+    probe = subprocess.run(
+        ["ffmpeg", "-nostdin", "-i", str(source), "-t", "15", "-vf", "blackdetect=d=0.5",
+         "-an", "-f", "null", "-"], stderr=subprocess.PIPE, check=True, text=True,
+    )
+    black = re.search(r"black_start:0 black_end:([0-9.]+)", probe.stderr)
+    start = black[1] if black and float(black[1]) < 14.9 else "0"
+    cmd = ["ffmpeg", "-nostdin", "-loglevel", "error", "-ss", start, "-i", str(source)]
+    subprocess.run(cmd + ["-an", "-c:v", "copy", "-movflags", "+faststart",
+                          str(media / (name + ".mp4"))], check=True)
+    poster = media / (name + ".jpg")
+    for offset in ("5", "0"):
+        subprocess.run(cmd + ["-ss", offset, "-frames:v", "1", str(poster)], check=True)
+        if poster.is_file():
+            break
+
+
+def build(args):
+    data = brief(args.directory, read(args.story))
+    result = review(data, read(args.advice) if args.advice else None,
+                    read(args.decision) if args.decision else None)
+    page = render(result, args.portrait, args.replays)
+    out = args.out.resolve()
+    if out.is_relative_to(args.directory.resolve()):
+        raise ValueError("Keep the review outside the evidence directory")
+    out.mkdir(parents=True, exist_ok=False)
+    for name, obj in (("brief", data), ("review", result)):
+        (out / (name + ".json")).write_text(json.dumps(obj, indent=2) + "\n", encoding="utf-8")
+    for license_file in (HERE.parent / "docs" / "fonts").glob("*-OFL.txt"):
+        shutil.copyfile(license_file, out / license_file.name)
+    if args.replays:
+        media = out / "media"
+        media.mkdir()
+        for row in data["rounds"]:
+            replay(args.directory, media, row["round"])
+    (out / "index.html").write_text(page, encoding="utf-8")
+    print(result["status"], out / "index.html")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("directory", type=Path, help="kfm-benchmark/1 evidence")
+    parser.add_argument("--story", type=Path, required=True)
+    parser.add_argument("--out", type=Path, required=True, help="New review folder")
+    parser.add_argument("--advice", type=Path, help="AI response to brief.json")
+    parser.add_argument("--decision", type=Path, help="Creator JSON exported by Fighter Lab")
+    parser.add_argument("--portrait", type=Path, help="Optional character cutout")
+    parser.add_argument("--replays", action="store_true", help="Remux recorded fights with ffmpeg")
+    try:
+        build(parser.parse_args())
+    except (OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError) as exc:
+        parser.error(str(exc))
+
+
+if __name__ == "__main__":
+    main()

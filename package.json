@@ -11,6 +11,7 @@
     "audio:pack": "node src/audio/pack.ts",
     "mechanics:pack": "node src/mechanics/pack.ts",
     "benchmark": "python3 -m benchmark",
+    "fighter-lab": "python3 -m fighter_lab",
     "engine": "node src/cli.ts",
     "build": "node examples/renzo/build.mjs",
     "check": "tsc --noEmit",

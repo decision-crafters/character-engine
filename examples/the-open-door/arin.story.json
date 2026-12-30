@@ -1,0 +1,11 @@
+{
+  "format": "fighter-story/1",
+  "id": "arin",
+  "title": "The Open Door",
+  "source": "https://github.com/open-fighter-labs/story-director/blob/main/examples/the-open-door/story.json",
+  "role": "The champion",
+  "scene": "Arin accepts a rescue medal while the person who saved him watches. Later, Tavi catches his elbow as a step gives way. Arin jerks free.",
+  "expectation": "favored",
+  "strength": "Arin should look like a champion when he gets inside and strings punches together.",
+  "vulnerability": "He struggles to accept help. That can stay in the story. In the ring, an opponent should still have a way out of his pressure."
+}

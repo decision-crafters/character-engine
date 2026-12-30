@@ -1,0 +1,832 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Fighter Lab</title>
+  <link rel="icon" href="data:," />
+  <style>
+    @font-face {
+      font-family: Anton;
+      src: url(data:font/woff2;base64,@anton@);
+    }
+    @font-face {
+      font-family: Manrope;
+      src: url(data:font/woff2;base64,@manrope@);
+    }
+    :root {
+      --ink: #101b30;
+      --blue: #1447cd;
+      --line: #c8ced8;
+      --yellow: #ffce42;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: #f1f2ef;
+      font:
+        550 15px/1.55 Manrope,
+        sans-serif;
+    }
+    header,
+    footer,
+    main {
+      max-width: 1160px;
+      margin: auto;
+      padding: 0 32px;
+    }
+    header,
+    footer,
+    .bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    header {
+      height: 74px;
+    }
+    footer {
+      margin: 24px auto 44px;
+      flex-wrap: wrap;
+    }
+    .logo,
+    h1,
+    h2,
+    .num,
+    .stat b,
+    .pick {
+      font:
+        normal 28px/1.14 Anton,
+        Impact,
+        sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.01em;
+    }
+    .logo:before {
+      content: '';
+      display: inline-block;
+      transform: skew(-20deg);
+      background: var(--blue);
+      height: 23px;
+      width: 7px;
+      box-shadow:
+        10px 0 var(--blue),
+        20px 0 var(--blue);
+      margin: 0 32px 0 5px;
+    }
+    .tag,
+    small,
+    summary,
+    legend,
+    label {
+      font-size: 12px;
+      font-weight: 850;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .tag {
+      display: inline-block;
+      border: 1px solid;
+      border-radius: 4px;
+      padding: 5px 10px;
+    }
+    #status:before {
+      content: '●';
+      color: #b5550a;
+      margin-right: 8px;
+    }
+    .hero {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--ink);
+      color: white;
+      padding: 32px 38px;
+      min-height: 253px;
+    }
+    .hero:before,
+    .hero:after {
+      content: '';
+      position: absolute;
+      inset: 0 19% 0 37%;
+      transform: skew(-18deg);
+      background: var(--blue);
+      z-index: -2;
+    }
+    .hero:after {
+      inset: 0;
+      background: radial-gradient(#fff4 1px, transparent 1.5px) 0 0/6px 6px;
+      mask-image: linear-gradient(120deg, transparent 32%, black 56%, transparent 75%);
+    }
+    #portrait {
+      position: absolute;
+      z-index: -1;
+      left: 55%;
+      transform: translateX(-50%);
+      top: 0;
+      height: 156%;
+      max-width: 51%;
+      object-fit: contain;
+      object-position: top;
+      filter: drop-shadow(6px 3px 0 #091124);
+    }
+    .identity {
+      max-width: 43%;
+    }
+    h1 {
+      font-size: clamp(52px, 6.5vw, 88px);
+      margin: 11px 0 8px;
+      line-height: 1.07;
+      overflow-wrap: anywhere;
+    }
+    .hero small,
+    .num {
+      color: var(--yellow);
+    }
+    .score {
+      text-align: right;
+    }
+    .num {
+      font-size: 76px;
+      margin: 5px 0;
+    }
+    h2 {
+      margin: 6px 0 14px;
+      font-size: 31px;
+    }
+    p {
+      margin: 7px 0 13px;
+    }
+    p:last-child {
+      margin-bottom: 0;
+    }
+    .stats,
+    .cards,
+    .rounds,
+    .viewer,
+    .options {
+      display: grid;
+    }
+    .stats {
+      grid-template-columns: repeat(4, 1fr);
+      background: white;
+      border: 1px solid var(--line);
+    }
+    .stat {
+      padding: 16px 22px;
+      display: grid;
+      gap: 4px;
+    }
+    .stat + .stat {
+      border-left: 1px solid var(--line);
+    }
+    .stat b {
+      font-size: 29px;
+    }
+    small,
+    summary,
+    legend,
+    label {
+      color: #485777;
+    }
+    .cards {
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin: 20px 0;
+    }
+    section {
+      background: white;
+      border: 1px solid var(--line);
+      padding: 25px;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .story {
+      border-top: 5px solid var(--blue);
+    }
+    .advice {
+      border-top: 5px solid var(--yellow);
+    }
+    .rule {
+      border-top: 1px solid var(--line);
+      margin-top: 18px;
+      padding-top: 14px;
+    }
+    #comparison a {
+      font-style: normal;
+      font-weight: 850;
+      color: var(--blue);
+    }
+    button,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit;
+      border: 1px solid #9da9bb;
+      background: white;
+      border-radius: 4px;
+      padding: 9px 12px;
+    }
+    button,
+    select,
+    summary,
+    .options label {
+      cursor: pointer;
+      font-weight: 800;
+    }
+    button:hover,
+    select:hover,
+    .options label:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+    :focus-visible {
+      outline: 3px solid #f39810;
+      outline-offset: 3px;
+    }
+    .rounds {
+      grid-template-columns: repeat(10, 1fr);
+      gap: 7px;
+      margin: 10px 0 18px;
+    }
+    .pick {
+      background: #e8efff;
+      border: 2px solid transparent;
+      padding: 9px 4px;
+      font-size: 20px;
+      color: #103ca1;
+    }
+    .pick.loss {
+      background: #ffe7df;
+      color: #ac310e;
+    }
+    .pick.draw {
+      background: #eee;
+      color: #354155;
+    }
+    .pick[aria-pressed='true'] {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: white;
+    }
+    .pick span {
+      display: block;
+      font: 800 11px Manrope;
+      letter-spacing: 0.1em;
+      margin-top: 4px;
+    }
+    .viewer {
+      grid-template-columns: 1.4fr 1fr;
+      gap: 26px;
+      align-items: center;
+    }
+    video {
+      width: 100%;
+      aspect-ratio: 4/3;
+      background: #08122a;
+      display: block;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    dl {
+      display: grid;
+      grid-template-columns: auto auto;
+      gap: 5px 10px;
+      margin: 10px 0;
+    }
+    dd {
+      margin: 0;
+      text-align: right;
+      font-weight: 850;
+    }
+    #note {
+      border-left: 4px solid var(--yellow);
+      padding-left: 12px;
+    }
+    details {
+      padding: 15px 0 0;
+      margin-top: 19px;
+      border-top: 1px solid var(--line);
+    }
+    #diagnostics {
+      white-space: pre-wrap;
+      font-size: 14px;
+    }
+    .options {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+    .options label {
+      border: 1px solid #9da9bb;
+      border-radius: 4px;
+      padding: 12px 4px;
+      text-align: center;
+      letter-spacing: 0.04em;
+    }
+    .options label:has(:checked) {
+      background: #e8efff;
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+    input {
+      accent-color: var(--blue);
+    }
+    textarea,
+    select {
+      display: block;
+      width: 100%;
+      margin: 8px 0 12px;
+    }
+    textarea {
+      resize: vertical;
+      min-height: 90px;
+    }
+    .primary {
+      background: var(--blue);
+      color: white;
+      border-color: var(--blue);
+      width: 100%;
+      padding: 13px;
+    }
+    .primary:hover {
+      background: var(--ink);
+      color: white;
+    }
+    .muted,
+    footer {
+      color: #485777;
+      font-size: 13px;
+    }
+    #notice {
+      color: #1044af;
+    }
+    #brief {
+      font-size: 13px;
+    }
+    @media (max-width: 860px) {
+      header,
+      footer,
+      main {
+        padding: 0 16px;
+      }
+      .cards,
+      .viewer {
+        grid-template-columns: 1fr;
+      }
+      .hero {
+        padding: 22px;
+        min-height: 210px;
+      }
+      .stat {
+        padding: 14px;
+      }
+      .num {
+        font-size: 58px;
+      }
+      #portrait {
+        left: 57%;
+      }
+      .identity {
+        max-width: 38%;
+      }
+    }
+    @media (max-width: 640px) {
+      header {
+        height: 62px;
+      }
+      .logo {
+        font-size: 22px;
+      }
+      .logo:before {
+        height: 19px;
+      }
+      .tag {
+        font-size: 10px;
+        padding: 5px 6px;
+      }
+      .hero {
+        display: block;
+        padding: 20px;
+      }
+      .hero:before {
+        inset: 0 -20% 0 62%;
+      }
+      #portrait {
+        left: 82%;
+        height: 115%;
+        max-width: 69%;
+        top: 5%;
+      }
+      .identity {
+        max-width: 62%;
+      }
+      h1 {
+        font-size: 44px;
+      }
+      .score {
+        text-align: left;
+        margin-top: 18px;
+      }
+      .num {
+        font-size: 40px;
+      }
+      .stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .stat:nth-child(3) {
+        border-left: 0;
+      }
+      .stat:nth-child(n + 3) {
+        border-top: 1px solid var(--line);
+      }
+      .stat b {
+        font-size: 26px;
+      }
+      .stat {
+        padding: 12px;
+      }
+      small {
+        font-size: 11px;
+      }
+      .rounds {
+        grid-template-columns: repeat(5, 1fr);
+      }
+      section {
+        padding: 18px;
+      }
+      .bar {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 0;
+      }
+      .options label {
+        font-size: 11px;
+      }
+    }
+  </style>
+  <header>
+    <div class="logo">Fighter Lab</div>
+    <div id="status" class="tag"></div>
+  </header>
+  <main>
+    <div class="hero">
+      <img id="portrait" alt="" hidden />
+      <div class="identity">
+        <small id="title"></small>
+        <h1 id="name"></h1>
+        <div id="style"></div>
+      </div>
+      <div class="score">
+        <small>vs Kung Fu Man</small>
+        <div class="num" id="record"></div>
+        <div id="rules"></div>
+      </div>
+    </div>
+    <div id="stats" class="stats"></div>
+    <div class="cards">
+      <section class="story">
+        <small>01 &nbsp; / &nbsp; Story</small>
+        <h2 id="role"></h2>
+        <p id="scene"></p>
+        <div class="rule">
+          <small id="expectation"></small>
+          <p id="strength"></p>
+          <p id="vulnerability"></p>
+        </div>
+      </section>
+      <section class="advice">
+        <small>02 &nbsp; / &nbsp; AI review</small>
+        <h2 id="proposal"></h2>
+        <p id="assessment"></p>
+        <p id="rationale"></p>
+        <div id="comparison" class="rule"></div>
+      </section>
+    </div>
+    <section>
+      <div class="bar">
+        <div>
+          <small>03 &nbsp; / &nbsp; Round evidence</small>
+          <h2 id="roundHeading"></h2>
+        </div>
+        <p class="muted" id="sides"></p>
+      </div>
+      <div class="rounds" id="rounds" role="group" aria-label="Select a round"></div>
+      <div class="viewer" id="viewer">
+        <video playsinline controls preload="none" aria-label="Selected fight replay" hidden></video>
+        <div aria-live="polite">
+          <small id="selected"></small>
+          <p id="note"></p>
+          <dl id="detail"></dl>
+        </div>
+      </div>
+      <details>
+        <summary id="summary"></summary>
+        <p id="diagnostics"></p>
+      </details>
+    </section>
+    <div class="cards">
+      <section>
+        <small>04 &nbsp; / &nbsp; Creator review</small>
+        <h2>Your call</h2>
+        <p id="question"></p>
+        <label for="intent">How should this matchup feel?</label>
+        <select id="intent">
+          <option value="favored">Favored · usually has the upper hand</option>
+          <option value="even">Even · both fighters have a chance</option>
+          <option value="underdog">Underdog · wins should feel earned</option>
+          <option value="open">Open · no expected result</option>
+        </select>
+        <p id="reading"></p>
+        <div class="rule">
+          <small>Suggested test</small>
+          <p id="nextTest"></p>
+        </div>
+      </section>
+      <section>
+        <form id="form">
+          <small>Creator decision</small>
+          <h2>What should change?</h2>
+          <div class="options">
+            <label><input type="radio" name="choice" value="keep" required /> Keep</label>
+            <label><input type="radio" name="choice" value="adjust" /> Adjust</label>
+            <label><input type="radio" name="choice" value="retest" /> Retest</label>
+          </div>
+          <label for="focus">Review focus</label>
+          <select id="focus">
+            <option value="overall">Overall strength</option>
+            <option value="combo">Combo pressure</option>
+            <option value="defense">Guard and recovery</option>
+            <option value="special">Signature move</option>
+            <option value="power">Power-up</option>
+            <option value="behavior">AI behavior</option>
+          </select>
+          <p class="muted" id="focusInfo" aria-live="polite"></p>
+          <label for="reason">Why? What should we protect or try?</label>
+          <textarea
+            id="reason"
+            required
+            placeholder="Describe how the fighter should feel in this scene."
+          ></textarea>
+          <button class="primary" type="submit">Download decision ↓</button>
+          <p class="muted" id="notice" role="status">
+            Saved to your device only. No changes to moves, stats or certification.
+          </p>
+        </form>
+      </section>
+    </div>
+  </main>
+  <footer><span id="ref"></span><button id="brief">Download AI brief ↓</button></footer>
+  <script type="application/json" id="payload">
+    @review@
+  </script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const put = (id, text) => {
+      $(id).textContent = text;
+    };
+    const {
+      brief: b,
+      advice: a,
+      adviceId,
+      decision: d,
+      portrait,
+      replays,
+    } = JSON.parse($('payload').textContent);
+    const { profile: p, summary: s, story: t, rounds } = b;
+    const outcomes = { win: 'Win', loss: 'Loss', draw: 'Draw' };
+    const choices = { keep: 'Keep this build', adjust: 'Try one adjustment', retest: 'Test again' };
+    const pad = (n) => String(n).padStart(2, '0');
+    function add(parent, tag, value, cls = '') {
+      const el = document.createElement(tag);
+      el.className = cls;
+      el.textContent = value;
+      parent.append(el);
+      return el;
+    }
+    document.title = p.name + ' · Fighter Lab';
+    put('status', d ? 'Decision recorded' : 'Awaiting creator');
+    if (portrait) {
+      $('portrait').src = portrait;
+      $('portrait').hidden = false;
+    }
+    put('name', p.name);
+    put('title', t.title);
+    put('style', p.style + '  /  ' + p.special);
+    put('record', s.wins + '–' + s.losses + (s.draws ? '–' + s.draws + ' D' : ''));
+    put('rules', 'IKEMEN GO · CPU ' + b.settings.aiLevel + ' vs ' + b.settings.aiLevel);
+    function metric(value, label) {
+      const el = add($('stats'), 'div', '', 'stat');
+      add(el, 'b', value);
+      add(el, 'small', label);
+    }
+    metric(s.maxCombo + ' hits', 'Best combo');
+    metric(s.comboTargetRounds + ' / ' + rounds.length, 'Rounds with ' + p.comboTarget + '+ hits');
+    metric(s.specialConnections + ' / ' + s.specials, p.special + ' connects');
+    if (p.powerUp !== 'off') metric(s.powerUps, (p.powerName || 'Power-up') + ' activations');
+    else metric(s.blocks, 'Blocks');
+    for (const key of ['role', 'scene', 'strength', 'vulnerability']) put(key, t[key]);
+    put('expectation', 'Proposed matchup · ' + t.expectation);
+    put('proposal', a ? choices[a.proposal] : 'Invite a second opinion');
+    put(
+      'assessment',
+      a
+        ? a.assessment
+        : 'Give brief.json to an AI assistant and import its response with --advice. You can also review these fights yourself.',
+    );
+    put('rationale', a?.rationale || '');
+    const notes = new Map(a?.rounds.map((n) => [n.round, n.note]) || []);
+    function describe(r) {
+      return 'Round ' + pad(r.round) + ' · ' + outcomes[r.outcome] + ' · ' + r.maxCombo + ' hits';
+    }
+    for (const n of [...notes.keys()].slice(0, 2)) {
+      const r = rounds[n - 1],
+        line = add($('comparison'), 'p', '');
+      const jump = add(line, 'a', describe(r) + ' ↓');
+      jump.href = '#rounds';
+      jump.onclick = () => choose(r);
+      add(line, 'br', '');
+      line.append(
+        p.name + ' · ' + r.life[r.side - 1] + ' life   /   KFM · ' + r.life[2 - r.side] + ' life',
+      );
+    }
+    if (!a) $('comparison').hidden = true;
+    put('roundHeading', replays ? 'Watch the fights' : 'Inspect the fights');
+    put(
+      'sides',
+      s.winsBySide
+        .map(
+          (v, i) =>
+            'P' + (i + 1) + ' · ' + v + ' wins in ' + rounds.filter((r) => r.side === i + 1).length,
+        )
+        .join('   /   '),
+    );
+    const video = document.querySelector('video');
+    video.hidden = !replays;
+    if (!replays) $('viewer').style.display = 'block';
+    function choose(r) {
+      for (const btn of $('rounds').children)
+        btn.setAttribute('aria-pressed', String(Number(btn.value) === r.round));
+      put('selected', describe(r) + ' · ' + r.seconds + 's · ' + r.finish);
+      put('note', notes.get(r.round) || '');
+      $('note').hidden = !notes.has(r.round);
+      const detail = $('detail');
+      detail.replaceChildren();
+      function entry(label, value) {
+        add(detail, 'dt', label);
+        add(detail, 'dd', value);
+      }
+      entry(p.name + ' · P' + r.side, r.life[r.side - 1] + ' life');
+      entry('Kung Fu Man · P' + (3 - r.side), r.life[2 - r.side] + ' life');
+      entry(p.special + ' connects', r.specialConnections + ' / ' + r.specials);
+      if (p.powerUp !== 'off') entry(p.powerName || 'Power-up', r.powerUps);
+      if (p.poweredStates.length)
+        entry('Powered connects', r.poweredConnections + ' / ' + r.poweredMoves);
+      entry('Blocks / recoveries', r.blocks + ' / ' + r.recoveries);
+      if (replays) {
+        const path = 'media/round-' + pad(r.round);
+        video.pause();
+        video.poster = path + '.jpg';
+        video.src = path + '.mp4';
+        video.load();
+      }
+    }
+    for (const r of rounds) {
+      const btn = add($('rounds'), 'button', pad(r.round), 'pick ' + r.outcome);
+      add(btn, 'span', outcomes[r.outcome]);
+      btn.value = r.round;
+      btn.onclick = () => choose(r);
+    }
+    choose(rounds[(a?.rounds[0].round || 1) - 1]);
+    const missing = Object.entries(b.observed)
+      .filter(([, v]) => !v)
+      .map(([k]) => k);
+    put(
+      'summary',
+      'Technical observations · ' +
+        b.warnings.length +
+        ' log warnings' +
+        (missing.length ? ' · Check ' + missing.join(', ') : ''),
+    );
+    put(
+      'diagnostics',
+      [
+        'Profile · ' + p.combo + ' combos · ' + p.powerUp + ' power-ups',
+        s.blocks + ' blocks · ' + s.recoveries + ' returns to control · ' + s.meanSeconds + 's average',
+        p.poweredStates.length
+          ? s.poweredConnections + ' of ' + s.poweredMoves + ' powered moves connected'
+          : '',
+        ...Object.entries(b.observed).map(
+          ([key, value]) => key + ' — ' + (value ? 'observed' : 'needs inspection'),
+        ),
+        ...b.warnings,
+        'Connections count move entries with a hit. The logs do not measure whether a move is safe on block.',
+        'Story source · ' + (t.source || 'Creator brief'),
+      ]
+        .filter(Boolean)
+        .join('\n'),
+    );
+    put('question', a?.question || 'Which moments fit the story, and which feel out of character?');
+    put('nextTest', a?.nextTest || 'Pick one uncertain interaction and reproduce it from both sides.');
+    const intent = $('intent');
+    intent.value = d?.expectation || t.expectation;
+    function reflect() {
+      const lead = s.wins - s.losses;
+      const rows = {
+        favored:
+          lead > 0
+            ? 'Wins outnumber losses, consistent with that reading.'
+            : 'The record offers little evidence of an advantage. Check whether the signature skill came through.',
+        underdog:
+          lead < 0
+            ? 'More losses can fit this role. Look for a moment of agency even in defeat.'
+            : 'Look at how hard the wins were earned. Where does the opponent get to answer?',
+        even: 'Compare the close rounds with the one-sided ones. Each fighter should have meaningful answers.',
+        open: 'Judge whether the signature moves and intended weaknesses show up, regardless of score.',
+      };
+      put('reading', rows[intent.value] + ' Ten rounds against one opponent give a limited view.');
+    }
+    intent.onchange = reflect;
+    reflect();
+    const focusField = $('focus');
+    if (p.powerUp === 'off') focusField.querySelector('option[value=power]').remove();
+    focusField.value = d?.focus || 'overall';
+    function showFocus() {
+      const stats = {
+        overall:
+          s.wins + ' wins, ' + s.losses + ' losses and ' + s.draws + ' draws against Kung Fu Man.',
+        combo:
+          'Target of ' +
+          p.comboTarget +
+          ' hits reached in ' +
+          s.comboTargetRounds +
+          ' rounds. Best string of ' +
+          s.maxCombo +
+          '.',
+        defense:
+          s.blocks + ' blocks and ' + s.recoveries + ' returns to control. Check timing on the replay.',
+        special:
+          p.special + ' connected on ' + s.specialConnections + ' of ' + s.specials + ' attempts.',
+        power:
+          (p.powerName || 'Power-up') +
+          ' activated ' +
+          s.powerUps +
+          ' times.' +
+          (p.poweredStates.length
+            ? ' Powered moves connected ' + s.poweredConnections + ' of ' + s.poweredMoves + ' times.'
+            : ''),
+        behavior: 'Both CPUs played at level 8. Watch how the fighter responds when pressure breaks.',
+      };
+      put('focusInfo', stats[focusField.value]);
+    }
+    focusField.onchange = showFocus;
+    showFocus();
+    if (d) {
+      $('form').elements.choice.value = d.choice;
+      $('reason').value = d.reason;
+      for (const input of document.querySelectorAll('input,textarea,select')) input.disabled = true;
+      document.querySelector('.primary').textContent = 'Download recorded decision ↓';
+    }
+    function save(kind, object) {
+      const url = URL.createObjectURL(
+        new Blob([JSON.stringify(object, null, 2) + '\n'], { type: 'application/json' }),
+      );
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = p.id + '-' + kind + '.json';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    }
+    $('brief').onclick = () => save('brief', b);
+    $('form').onsubmit = (event) => {
+      event.preventDefault();
+      const reason = $('reason').value.trim();
+      if (!reason) {
+        put('notice', 'Add your reasoning before exporting.');
+        $('reason').focus();
+        return;
+      }
+      save(
+        'decision',
+        d || {
+          format: 'fighter-decision/1',
+          reviewId: b.reviewId,
+          adviceId,
+          choice: $('form').elements.choice.value,
+          expectation: intent.value,
+          focus: focusField.value,
+          reason,
+        },
+      );
+      put('notice', 'Local export requested. Import the file with --decision to record your review.');
+    };
+    put('ref', 'Character Engine  /  Review ' + b.reviewId.slice(0, 12));
+  </script>
+</html>

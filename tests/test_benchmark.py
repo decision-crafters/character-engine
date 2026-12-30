@@ -15,26 +15,26 @@ class BenchmarkTests(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.root = Path(folder.name)
 
-    def match(self, n):
+    def match(self, n, winner=0):
         side = (n - 1) % 2
         names = ["Kung Fu Man"] * 2
         names[side] = "od_arin"
         fields = [
             ("LastRound", 1),
             ("MatchTime", 123),
-            ("WinSide", 0),
+            ("WinSide", winner),
             ("RoundTime", 5940),
-            ("Draws", 0),
+            ("Draws", int(winner == -1)),
         ]
         for i in (0, 1):
             fields.extend(
                 [
                     ("Name", names[i]),
                     ("AILevel", 8),
-                    ("Life", [99, 0][i]),
+                    ("Life", 99 if i == winner else 0),
                     ("LifeMax", 1000),
-                    ("Win", not i),
-                    ("WinKO", not i),
+                    ("Win", i == winner),
+                    ("WinKO", i == winner),
                 ]
             )
         return "\n".join(f'["{k}"] => {json.dumps(v)}' for k, v in fields)
