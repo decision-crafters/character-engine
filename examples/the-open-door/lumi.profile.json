@@ -1,0 +1,22 @@
+{
+  "format": "fighter-profile/1",
+  "id": "lumi",
+  "folder": "od_lumi",
+  "engineName": "od_lumi",
+  "name": "Lumi Ash",
+  "style": "Feints and traps",
+  "combo": "high",
+  "powerUp": "high",
+  "comboTarget": 10,
+  "special": "Jump Cut",
+  "specialStates": [
+    1000
+  ],
+  "powerName": "Second Exposure",
+  "powerStates": [
+    3000
+  ],
+  "poweredStates": [
+    3100
+  ]
+}

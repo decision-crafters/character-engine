@@ -207,6 +207,75 @@
       min-width: 0;
       overflow-wrap: anywhere;
     }
+    #series {
+      margin-top: 20px;
+      border-top: 5px solid var(--blue);
+    }
+    #series table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(12px, 2vw, 15px);
+    }
+    #series th,
+    #series td {
+      padding: 8px 2px;
+      border-bottom: 1px solid var(--line);
+    }
+    #series th:first-child {
+      width: 38%;
+      text-align: left;
+    }
+    #series td:last-child {
+      background: #f3f6ff;
+      color: var(--blue);
+      font-weight: 850;
+    }
+    #seriesSwitch {
+      margin-top: 12px;
+    }
+    #seriesSwitch button[aria-pressed='true'] {
+      color: white;
+      background: var(--blue);
+    }
+    #target {
+      margin-top: 20px;
+      border-left: 5px solid var(--blue);
+    }
+    .winScale {
+      display: grid;
+      grid-template-columns: repeat(11, 1fr);
+      text-align: center;
+      gap: 2px;
+      margin: 15px 0 8px;
+    }
+    .winScale b {
+      background: #f1f2ef;
+      padding: 9px 0;
+      border-bottom: 4px solid transparent;
+    }
+    .winScale .expected {
+      background: #fff1bc;
+      border-color: var(--yellow);
+    }
+    .winScale .actual {
+      color: white;
+      background: var(--blue);
+    }
+    #styleResults {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr));
+      gap: 12px;
+      margin: 12px 0;
+    }
+    #styleResults div {
+      background: #f3f6ff;
+      padding: 10px 14px;
+      border-radius: 4px;
+      font-size: 14px;
+    }
     .story {
       border-top: 5px solid var(--blue);
     }
@@ -491,6 +560,39 @@
       </div>
     </div>
     <div id="stats" class="stats"></div>
+    <section id="series" hidden aria-labelledby="seriesHeading">
+      <small>Unchanged build · 5 starts per side in each set</small>
+      <h2 id="seriesHeading"></h2>
+      <table aria-label="Benchmark comparison">
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th>First 10</th>
+            <th>Retest</th>
+            <th>All 20</th>
+          </tr>
+        </thead>
+        <tbody id="seriesBody"></tbody>
+      </table>
+      <p class="muted" id="seriesNote"></p>
+      <a href="#roundHeading">Compare individual rounds ↓</a>
+    </section>
+    <section id="target" hidden aria-labelledby="targetHeading">
+      <small id="targetBasis"></small>
+      <h2 id="targetHeading"></h2>
+      <div class="winScale" id="winScale" aria-hidden="true"></div>
+      <small id="targetLegend"></small>
+      <p id="targetReason"></p>
+      <details>
+        <summary>Does the fighting style come through?</summary>
+        <p id="styleCheck"></p>
+        <div id="styleResults"></div>
+        <p class="muted">
+          A connection means at least one hit. Compare the replays for timing, blocks and interruptions.
+          Ten rounds against one opponent can suggest a follow-up test. They don’t grade the fighter.
+        </p>
+      </details>
+    </section>
     <div class="cards">
       <section class="story">
         <small>01 &nbsp; / &nbsp; Story</small>
@@ -517,6 +619,10 @@
           <h2 id="roundHeading"></h2>
         </div>
         <p class="muted" id="sides"></p>
+      </div>
+      <div id="seriesSwitch" role="group" aria-label="Round set" hidden>
+        <button id="original">First 10</button>
+        <button id="retest">Retest</button>
       </div>
       <div class="rounds" id="rounds" role="group" aria-label="Select a round"></div>
       <div class="viewer" id="viewer">
@@ -602,7 +708,15 @@
     } = JSON.parse($('payload').textContent);
     const { profile: p, summary: s, story: t, rounds } = b;
     const outcomes = { win: 'Win', loss: 'Loss', draw: 'Draw' };
-    const choices = { keep: 'Keep this build', adjust: 'Try one adjustment', retest: 'Test again' };
+    const choices = {
+      keep: 'Keep this build',
+      adjust: 'Try one adjustment',
+      retest: 'Test again',
+      strengthen: 'Consider strengthening',
+      weaken: 'Consider reducing strength',
+      refine: 'Refine a technique',
+      reconsider: 'Revisit the story',
+    };
     const pad = (n) => String(n).padStart(2, '0');
     function add(parent, tag, value, cls = '') {
       const el = document.createElement(tag);
@@ -620,7 +734,56 @@
     put('name', p.name);
     put('title', t.title);
     put('style', p.style + '  /  ' + p.special);
-    put('record', s.wins + '–' + s.losses + (s.draws ? '–' + s.draws + ' D' : ''));
+    const record = (set) => set.wins + '–' + set.losses + (set.draws ? '–' + set.draws + ' D' : '');
+    put('record', record(s));
+    if (b.baseline) {
+      put('title', t.title + ' · Retest');
+      $('series').hidden = $('seriesSwitch').hidden = false;
+      const first = b.baseline.summary;
+      const combined = {};
+      for (const key of [
+        'wins',
+        'losses',
+        'draws',
+        'comboTargetRounds',
+        'specialConnections',
+        'specials',
+        'poweredConnections',
+        'poweredMoves',
+        'powerUps',
+        'blocks',
+      ]) {
+        combined[key] = first[key] + s[key];
+      }
+      combined.winsBySide = first.winsBySide.map((v, i) => v + s.winsBySide[i]);
+      combined.maxCombo = Math.max(first.maxCombo, s.maxCombo);
+      put('seriesHeading', record(combined) + ' across twenty fights');
+      function row(label, show) {
+        const tr = add($('seriesBody'), 'tr', '');
+        add(tr, 'th', label).scope = 'row';
+        for (const set of [first, s, combined]) add(tr, 'td', show(set));
+      }
+      const rate = (hits, tries) => (tries ? hits + '/' + tries : '—');
+      row('Record', record);
+      row('P1 wins', (v) => rate(v.winsBySide[0], v === combined ? 10 : 5));
+      row('P2 wins', (v) => rate(v.winsBySide[1], v === combined ? 10 : 5));
+      row(p.special + ' connects', (v) => rate(v.specialConnections, v.specials));
+      if (p.powerUp !== 'off') row('Power starts', (v) => v.powerUps);
+      if (p.poweredStates.length)
+        row('Powered connects', (v) => rate(v.poweredConnections, v.poweredMoves));
+      row(p.comboTarget + '+ hit rounds', (v) => rate(v.comboTargetRounds, v === combined ? 20 : 10));
+      row('Best combo', (v) => v.maxCombo);
+      row('Blocks', (v) => v.blocks);
+      if (b.strength)
+        row('Story target', (v) =>
+          v === combined ? '—' : (v === first ? b.baseline : b).strength.result,
+        );
+      put(
+        'seriesNote',
+        'Connections count attempts that landed at least one hit. The review and decision cover the retest.' +
+          (b.strength ? ' The target applies to each set of ten.' : ''),
+      );
+    }
     put('rules', 'IKEMEN GO · CPU ' + b.settings.aiLevel + ' vs ' + b.settings.aiLevel);
     function metric(value, label) {
       const el = add($('stats'), 'div', '', 'stat');
@@ -630,10 +793,40 @@
     metric(s.maxCombo + ' hits', 'Best combo');
     metric(s.comboTargetRounds + ' / ' + rounds.length, 'Rounds with ' + p.comboTarget + '+ hits');
     metric(s.specialConnections + ' / ' + s.specials, p.special + ' connects');
-    if (p.powerUp !== 'off') metric(s.powerUps, (p.powerName || 'Power-up') + ' activations');
+    if (p.powerUp !== 'off') metric(s.powerUps, (p.powerName || 'Power-up') + ' starts');
     else metric(s.blocks, 'Blocks');
     for (const key of ['role', 'scene', 'strength', 'vulnerability']) put(key, t[key]);
     put('expectation', 'Proposed matchup · ' + t.expectation);
+    if (b.strength) {
+      const { minWins, maxWins, tier, rationale, styleCheck } = t.target;
+      const { basis, result, wins, rounds: total, byOutcome } = b.strength;
+      const band = minWins === maxWins ? String(minWins) : minWins + '–' + maxWins;
+      const timing = basis === 'before-run' ? 'Set before the series' : 'Retrospective comparison';
+      $('target').hidden = false;
+      put('targetBasis', 'Story target · ' + tier + ' · ' + timing);
+      put('targetHeading', wins + ' of ' + total + ' wins · ' + result + ' target');
+      for (let i = 0; i <= total; i++) {
+        const cell = add($('winScale'), 'b', i);
+        if (i >= minWins && i <= maxWins) cell.classList.add('expected');
+        if (i === wins) cell.classList.add('actual');
+      }
+      put('targetLegend', 'Yellow · target ' + band + '   /   Blue · actual ' + wins);
+      put('targetReason', rationale);
+      put('styleCheck', styleCheck);
+      for (const g of byOutcome) {
+        const group = add($('styleResults'), 'div', '');
+        add(
+          group,
+          'small',
+          outcomes[g.outcome] + ' · ' + g.rounds + (g.rounds === 1 ? ' round' : ' rounds'),
+        );
+        const rate = (hits, attempts) => (attempts ? hits + ' / ' + attempts : 'No attempts');
+        add(group, 'p', p.special + ' connects · ' + rate(g.specialConnections, g.specials));
+        if (p.poweredStates.length)
+          add(group, 'p', 'Powered connects · ' + rate(g.poweredConnections, g.poweredMoves));
+        add(group, 'p', p.comboTarget + '+ hits · ' + g.comboRounds + ' / ' + g.rounds + ' rounds');
+      }
+    }
     put('proposal', a ? choices[a.proposal] : 'Invite a second opinion');
     put(
       'assessment',
@@ -651,7 +844,7 @@
         line = add($('comparison'), 'p', '');
       const jump = add(line, 'a', describe(r) + ' ↓');
       jump.href = '#rounds';
-      jump.onclick = () => choose(r);
+      jump.onclick = () => showSet(b, r.round);
       add(line, 'br', '');
       line.append(
         p.name + ' · ' + r.life[r.side - 1] + ' life   /   KFM · ' + r.life[2 - r.side] + ' life',
@@ -659,24 +852,18 @@
     }
     if (!a) $('comparison').hidden = true;
     put('roundHeading', replays ? 'Watch the fights' : 'Inspect the fights');
-    put(
-      'sides',
-      s.winsBySide
-        .map(
-          (v, i) =>
-            'P' + (i + 1) + ' · ' + v + ' wins in ' + rounds.filter((r) => r.side === i + 1).length,
-        )
-        .join('   /   '),
-    );
     const video = document.querySelector('video');
     video.hidden = !replays;
     if (!replays) $('viewer').style.display = 'block';
+    let activeSet;
     function choose(r) {
       for (const btn of $('rounds').children)
         btn.setAttribute('aria-pressed', String(Number(btn.value) === r.round));
-      put('selected', describe(r) + ' · ' + r.seconds + 's · ' + r.finish);
-      put('note', notes.get(r.round) || '');
-      $('note').hidden = !notes.has(r.round);
+      const original = activeSet === b.baseline;
+      const prefix = b.baseline ? (original ? 'First 10 · ' : 'Retest · ') : '';
+      put('selected', prefix + describe(r) + ' · ' + r.seconds + 's · ' + r.finish);
+      put('note', original ? '' : notes.get(r.round) || '');
+      $('note').hidden = original || !notes.has(r.round);
       const detail = $('detail');
       detail.replaceChildren();
       function entry(label, value) {
@@ -691,48 +878,75 @@
         entry('Powered connects', r.poweredConnections + ' / ' + r.poweredMoves);
       entry('Blocks / recoveries', r.blocks + ' / ' + r.recoveries);
       if (replays) {
-        const path = 'media/round-' + pad(r.round);
+        const path = (original ? 'baseline' : 'media') + '/round-' + pad(r.round);
         video.pause();
         video.poster = path + '.jpg';
         video.src = path + '.mp4';
         video.load();
       }
     }
-    for (const r of rounds) {
-      const btn = add($('rounds'), 'button', pad(r.round), 'pick ' + r.outcome);
-      add(btn, 'span', outcomes[r.outcome]);
-      btn.value = r.round;
-      btn.onclick = () => choose(r);
+    function showSet(set, number) {
+      activeSet = set;
+      diagnostics(set);
+      $('original').setAttribute('aria-pressed', String(set === b.baseline));
+      $('retest').setAttribute('aria-pressed', String(set === b));
+      put(
+        'sides',
+        set.summary.winsBySide.map((v, i) => 'P' + (i + 1) + ' · ' + v + ' wins in 5').join('   /   '),
+      );
+      $('rounds').replaceChildren();
+      for (const r of set.rounds) {
+        const btn = add($('rounds'), 'button', pad(r.round), 'pick ' + r.outcome);
+        add(btn, 'span', outcomes[r.outcome]);
+        btn.value = r.round;
+        btn.onclick = () => choose(r);
+      }
+      choose(set.rounds.find((r) => r.round === number) || set.rounds[0]);
     }
-    choose(rounds[(a?.rounds[0].round || 1) - 1]);
-    const missing = Object.entries(b.observed)
-      .filter(([, v]) => !v)
-      .map(([k]) => k);
-    put(
-      'summary',
-      'Technical observations · ' +
-        b.warnings.length +
-        ' log warnings' +
-        (missing.length ? ' · Check ' + missing.join(', ') : ''),
-    );
-    put(
-      'diagnostics',
-      [
-        'Profile · ' + p.combo + ' combos · ' + p.powerUp + ' power-ups',
-        s.blocks + ' blocks · ' + s.recoveries + ' returns to control · ' + s.meanSeconds + 's average',
-        p.poweredStates.length
-          ? s.poweredConnections + ' of ' + s.poweredMoves + ' powered moves connected'
-          : '',
-        ...Object.entries(b.observed).map(
-          ([key, value]) => key + ' — ' + (value ? 'observed' : 'needs inspection'),
-        ),
-        ...b.warnings,
-        'Connections count move entries with a hit. The logs do not measure whether a move is safe on block.',
-        'Story source · ' + (t.source || 'Creator brief'),
-      ]
-        .filter(Boolean)
-        .join('\n'),
-    );
+    const params = new URLSearchParams(location.search);
+    const selectedNumber = () => Number($('rounds').querySelector('[aria-pressed=true]').value);
+    if (b.baseline) {
+      $('original').onclick = () => showSet(b.baseline, selectedNumber());
+      $('retest').onclick = () => showSet(b, selectedNumber());
+    }
+    const initialSet = params.get('set') === 'first' && b.baseline ? b.baseline : b;
+    showSet(initialSet, Number(params.get('round')) || a?.rounds[0].round || 1);
+    function diagnostics(set) {
+      const s = set.summary;
+      const missing = Object.entries(set.observed)
+        .filter(([, v]) => !v)
+        .map(([k]) => k);
+      put(
+        'summary',
+        'Technical observations · ' +
+          set.warnings.length +
+          ' log warnings' +
+          (missing.length ? ' · Check ' + missing.join(', ') : ''),
+      );
+      put(
+        'diagnostics',
+        [
+          'Profile · ' + p.combo + ' combos · ' + p.powerUp + ' power-ups',
+          s.blocks +
+            ' blocks · ' +
+            s.recoveries +
+            ' returns to control · ' +
+            s.meanSeconds +
+            's average',
+          p.poweredStates.length
+            ? s.poweredConnections + ' of ' + s.poweredMoves + ' powered moves connected'
+            : '',
+          ...Object.entries(set.observed).map(
+            ([key, value]) => key + ' — ' + (value ? 'observed' : 'needs inspection'),
+          ),
+          ...set.warnings,
+          'Connections count move entries with a hit. The logs do not measure whether a move is safe on block.',
+          'Story source · ' + (t.source || 'Creator brief'),
+        ]
+          .filter(Boolean)
+          .join('\n'),
+      );
+    }
     put('question', a?.question || 'Which moments fit the story, and which feel out of character?');
     put('nextTest', a?.nextTest || 'Pick one uncertain interaction and reproduce it from both sides.');
     const intent = $('intent');
@@ -776,7 +990,7 @@
           p.special + ' connected on ' + s.specialConnections + ' of ' + s.specials + ' attempts.',
         power:
           (p.powerName || 'Power-up') +
-          ' activated ' +
+          ' started ' +
           s.powerUps +
           ' times.' +
           (p.poweredStates.length

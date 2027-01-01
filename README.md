@@ -20,6 +20,8 @@ Create an editable OpenBone rig from layered PNG artwork, check a motion against
 
 ## Review strength and skills with Fighter Lab
 
+[Set a strength target before the first fight](fighter_lab/README.md#choose-a-story-target). Lumi’s story suggests 4–6 wins against Kung Fu Man. Compare that range with the ten-round record, then check whether Jump Cut actually punishes an attack.
+
 [Open the Fighter Lab guide](fighter_lab/README.md) to compare ten fights with the fighter’s story, inspect specific rounds and invite an AI opinion. The creator chooses whether to keep, adjust or retest. [Arin’s story card](examples/the-open-door/arin.story.json) shows how a champion can struggle to accept help while remaining a strong boxer.
 
 ## Benchmark one fighter

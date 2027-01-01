@@ -5,8 +5,10 @@ import json
 from pathlib import Path
 import re
 import statistics
-from .sheet import sheet
 import subprocess
+
+from .sheet import sheet
+from .story import validate_story
 
 FORMAT = "kfm-benchmark/1"
 SMOKE = "kfm-smoke/1"
@@ -232,6 +234,8 @@ def observe(text, side, p):
 
 def summarize(root, manifest):
     profile = validate_profile(manifest["profile"])
+    if "story" in manifest:
+        validate_story(manifest["story"], profile)
     rules = RULES.get(manifest["format"])
     if not rules or manifest["settings"] != rules:
         raise ValueError("Unexpected benchmark version or rules")

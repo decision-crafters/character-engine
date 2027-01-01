@@ -31,30 +31,41 @@ def render(result, portrait=None, replays=False):
 def replay(root, media, number):
     name = f"round-{number:02d}"
     source = root / name / "fight.mkv"
-    # Some IKEMEN captures include several seconds of black during startup.
+    # Concurrent software renders can spend over 20 seconds on a black screen.
+    # Stop at the first transition. Ignore any later fades during gameplay.
     probe = subprocess.run(
-        ["ffmpeg", "-nostdin", "-i", str(source), "-t", "15", "-vf", "blackdetect=d=0.5",
+        ["ffmpeg", "-nostdin", "-threads", "1", "-t", "75", "-i", str(source),
+         "-vf", "scale=160:-2,blackdetect=d=0.5,metadata=mode=select:key=lavfi.black_end",
+         "-frames:v", "1",
          "-an", "-f", "null", "-"], stderr=subprocess.PIPE, check=True, text=True,
     )
     black = re.search(r"black_start:0 black_end:([0-9.]+)", probe.stderr)
-    start = black[1] if black and float(black[1]) < 14.9 else "0"
+    start = black[1] if black and float(black[1]) < 74.9 else "0"
     cmd = ["ffmpeg", "-nostdin", "-loglevel", "error", "-ss", start, "-i", str(source)]
     subprocess.run(cmd + ["-an", "-c:v", "copy", "-movflags", "+faststart",
                           str(media / (name + ".mp4"))], check=True)
     poster = media / (name + ".jpg")
     for offset in ("5", "0"):
-        subprocess.run(cmd + ["-ss", offset, "-frames:v", "1", str(poster)], check=True)
-        if poster.is_file():
-            break
+        frame = subprocess.run(
+            cmd + ["-ss", offset, "-frames:v", "1", "-c:v", "mjpeg", "-f", "image2pipe", "-"],
+            capture_output=True, check=offset == "0",
+        )
+        if frame.returncode == 0 and frame.stdout:
+            poster.write_bytes(frame.stdout)
+            return
+    raise ValueError(f"No replay image for {name}")
 
 
 def build(args):
-    data = brief(args.directory, read(args.story))
+    data = brief(args.directory, read(args.story), args.baseline)
     result = review(data, read(args.advice) if args.advice else None,
                     read(args.decision) if args.decision else None)
     page = render(result, args.portrait, args.replays)
     out = args.out.resolve()
-    if out.is_relative_to(args.directory.resolve()):
+    sources = {"media": args.directory}
+    if args.baseline:
+        sources["baseline"] = args.baseline
+    if any(out.is_relative_to(root.resolve()) for root in sources.values()):
         raise ValueError("Keep the review outside the evidence directory")
     out.mkdir(parents=True, exist_ok=False)
     for name, obj in (("brief", data), ("review", result)):
@@ -62,10 +73,11 @@ def build(args):
     for license_file in (HERE.parent / "docs" / "fonts").glob("*-OFL.txt"):
         shutil.copyfile(license_file, out / license_file.name)
     if args.replays:
-        media = out / "media"
-        media.mkdir()
-        for row in data["rounds"]:
-            replay(args.directory, media, row["round"])
+        for name, root in sources.items():
+            media = out / name
+            media.mkdir()
+            for row in data["rounds"]:
+                replay(root, media, row["round"])
     (out / "index.html").write_text(page, encoding="utf-8")
     print(result["status"], out / "index.html")
 
@@ -73,6 +85,7 @@ def build(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path, help="kfm-benchmark/1 evidence")
+    parser.add_argument("--baseline", type=Path, help="Earlier ten-round evidence for the unchanged build")
     parser.add_argument("--story", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True, help="New review folder")
     parser.add_argument("--advice", type=Path, help="AI response to brief.json")
