@@ -27,7 +27,7 @@ class LabTests(unittest.TestCase):
         )
         self.series("loss")
 
-    def series(self, outcome):
+    def series(self, outcome, trace_offset=0):
         fixtures = test_benchmark.BenchmarkTests()
         for n in range(1, 11):
             folder = self.root / f"round-{n:02d}"
@@ -37,7 +37,7 @@ class LabTests(unittest.TestCase):
             winner = {"win": side, "loss": 1 - side, "draw": -1}[result_type]
             result = fixtures.match(n, winner)
             (folder / "result.txt").write_text(result)
-            (folder / "engine.log").write_text(fixtures.trace(n))
+            (folder / "engine.log").write_text(fixtures.trace(n + trace_offset))
         (self.root / "manifest.json").write_text(json.dumps(self.manifest))
         self.saved = report.summarize(self.root, self.manifest)
         (self.root / "report.json").write_text(json.dumps(self.saved))
@@ -63,6 +63,37 @@ class LabTests(unittest.TestCase):
             with self.assertRaisesRegex(SystemExit, "story changed"):
                 benchmark_cli()
         self.assertFalse((out / "report.json").exists())
+
+    def test_compare_fresh_series_and_bind_both_reviews(self):
+        story = dict(self.story, target=read(Path("examples/the-open-door/lumi.story.json"))["target"])
+        self.manifest["story"] = story
+        self.series("win")
+        baseline = self.root / "original"
+        shutil.copytree(self.root, baseline)
+        self.series(["win"] * 5 + ["loss"] * 4 + ["draw"], trace_offset=20)
+        single = brief(self.root, story)
+        data = brief(self.root, story, baseline)
+        self.assertEqual(data["baseline"]["strength"]["result"], "above")
+        self.assertEqual(data["strength"]["result"], "within")
+        self.assertEqual(data["summary"]["draws"], 1)
+        self.assertNotEqual(data["reviewId"], single["reviewId"])
+        self.assertEqual(data["baseline"]["reviewId"], brief(baseline, story)["reviewId"])
+        with self.assertRaisesRegex(ValueError, "different review"):
+            review(data, dict(single["response"], proposal="keep"))
+        (baseline / "report.json").write_text("{}")
+        with self.assertRaisesRegex(ValueError, "saved inputs"):
+            brief(self.root, story, baseline)
+
+    def test_reject_reused_trace_and_changed_inputs(self):
+        baseline = self.root / "original"
+        shutil.copytree(self.root, baseline)
+        self.series("win", trace_offset=9)
+        with self.assertRaisesRegex(ValueError, "shares a match"):
+            brief(self.root, self.story, baseline)
+        self.manifest["profile"]["style"] = "A new style"
+        self.series("win", trace_offset=20)
+        with self.assertRaisesRegex(ValueError, "same build"):
+            brief(self.root, self.story, baseline)
 
     def test_recorded_target_is_inclusive_and_locked(self):
         target = read(Path("examples/the-open-door/lumi.story.json"))["target"]

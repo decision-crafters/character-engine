@@ -49,6 +49,18 @@ npm run fighter-lab -- out/arin-kfm --story examples/the-open-door/arin.story.js
 
 The command replays the log analysis, checks the saved report and writes a new folder. Open `index.html` offline. Add `--portrait path/to/cutout.webp` for a portrait and `--replays` for ten local silent MP4s from the benchmark’s recorded MKVs. Replay export requires FFmpeg. It skips detected black startup frames and leaves the source recordings intact. The playback clock includes introductions and pauses, while the table reports engine time.
 
+## Compare an unchanged fighter
+
+Keep the first folder. Run the same benchmark command with the same story card and profile in a fresh directory, such as `out/lumi-retest`. Verify both sets, then add the original evidence as the baseline.
+
+```sh
+npm run fighter-lab -- out/lumi-retest --baseline out/lumi-kfm --story examples/the-open-door/lumi.story.json --out out/lumi-comparison --replays
+```
+
+Fighter Lab checks both reports against their logs, requires identical manifests and rejects shared match traces. This comparison is for repeatability. A new build, story or ruleset needs its own review. Read each ten-round result against its original target. The combined column sums wins and connections over twenty starts and shows the highest combo across both sets. A connection means at least one hit.
+
+Switch between **First 10** and **Retest** in round evidence. Append `?set=first&round=3#rounds` to the page URL to open a specific earlier round. The numbers identify independent fights, without shared random seeds. Keep the same `--baseline` when importing advice or a creator decision. Comparison IDs bind both series. Advice notes and the decision apply to the retest. Recordings stay local.
+
 ## Invite a second opinion
 
 Give `out/arin-brief/brief.json` to your chosen AI assistant. Ask it to follow the prompt in the file and fill in the response template. Save only the resulting object to `out/arin-advice.json`. The lab makes no model calls and sends no files. Check the assistant’s claims against the cited rounds. Round references are validated. Interpretations still need human judgment. Advice may propose `keep`, `retest`, `strengthen`, `weaken`, `refine` a technique, or `reconsider` the story. The existing `adjust` option also works. Only the creator records a decision.

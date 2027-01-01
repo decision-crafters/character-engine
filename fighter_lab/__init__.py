@@ -53,7 +53,7 @@ def compare_target(report, target):
     )
 
 
-def brief(root, story):
+def brief(root, story, baseline=None):
     manifest = read(root / "manifest.json")
     if manifest.get("format") != FORMAT:
         raise ValueError("Supply the ten-round benchmark, separate from smoke")
@@ -68,9 +68,28 @@ def brief(root, story):
     evidence = {k: report[k] for k in ("profile", "settings", "rounds", "summary", "observed", "warnings")}
     if "target" in story:
         evidence["strength"] = compare_target(report, story["target"])
+    prompt = PROMPT
+    if baseline is not None:
+        if read(baseline / "manifest.json") != manifest:
+            raise ValueError("A retest requires the same build, settings, profile and story")
+        original = brief(baseline, story)
+        traces = {r["traceSha256"] for r in original["rounds"]}
+        if any(r["traceSha256"] in traces for r in report["rounds"]):
+            raise ValueError("Retest shares a match trace with the baseline")
+        evidence["baseline"] = {k: original[k] for k in (
+            "reviewId", "rounds", "summary", "observed", "warnings"
+        )}
+        if "strength" in original:
+            evidence["baseline"]["strength"] = original["strength"]
+        key = fingerprint([key, original["reviewId"]])
+        prompt += (
+            " Compare the baseline and retest separately against the same ten-round target."
+            " Contrast starting sides, attempts and connections. Round notes refer to the"
+            " retest only. Treat changes across samples as observations, not proof of cause."
+        )
     return dict(
         format="fighter-lab/1", reviewId=key, story=story, **evidence,
-        prompt=PROMPT,
+        prompt=prompt,
         response=dict(format="fighter-advice/1", reviewId=key, assessment="Story fit and limits",
                       rounds=[dict(round=1, note="Explain a specific observation")],
                       proposal=" | ".join(PROPOSALS), rationale="Why", nextTest="How to check",

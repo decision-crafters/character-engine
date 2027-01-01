@@ -57,12 +57,15 @@ def replay(root, media, number):
 
 
 def build(args):
-    data = brief(args.directory, read(args.story))
+    data = brief(args.directory, read(args.story), args.baseline)
     result = review(data, read(args.advice) if args.advice else None,
                     read(args.decision) if args.decision else None)
     page = render(result, args.portrait, args.replays)
     out = args.out.resolve()
-    if out.is_relative_to(args.directory.resolve()):
+    sources = {"media": args.directory}
+    if args.baseline:
+        sources["baseline"] = args.baseline
+    if any(out.is_relative_to(root.resolve()) for root in sources.values()):
         raise ValueError("Keep the review outside the evidence directory")
     out.mkdir(parents=True, exist_ok=False)
     for name, obj in (("brief", data), ("review", result)):
@@ -70,10 +73,11 @@ def build(args):
     for license_file in (HERE.parent / "docs" / "fonts").glob("*-OFL.txt"):
         shutil.copyfile(license_file, out / license_file.name)
     if args.replays:
-        media = out / "media"
-        media.mkdir()
-        for row in data["rounds"]:
-            replay(args.directory, media, row["round"])
+        for name, root in sources.items():
+            media = out / name
+            media.mkdir()
+            for row in data["rounds"]:
+                replay(root, media, row["round"])
     (out / "index.html").write_text(page, encoding="utf-8")
     print(result["status"], out / "index.html")
 
@@ -81,6 +85,7 @@ def build(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path, help="kfm-benchmark/1 evidence")
+    parser.add_argument("--baseline", type=Path, help="Earlier ten-round evidence for the unchanged build")
     parser.add_argument("--story", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True, help="New review folder")
     parser.add_argument("--advice", type=Path, help="AI response to brief.json")
