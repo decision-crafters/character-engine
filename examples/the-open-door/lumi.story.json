@@ -1,0 +1,18 @@
+{
+  "format": "fighter-story/1",
+  "id": "lumi",
+  "title": "The Open Door",
+  "source": "https://github.com/open-fighter-labs/story-director/blob/main/examples/the-open-door/story.json",
+  "role": "The projectionist",
+  "scene": "Lumi feeds the discarded frames back through the projector. A small hand reaches out of the dust. The white wraps are Arin’s.",
+  "expectation": "even",
+  "strength": "Lumi turns a committed strike into an opening. Second Exposure gives her powered Jump Cut a brief protected start and four extra hits.",
+  "vulnerability": "A block or miss should stop Jump Cut early. An opponent who takes the initiative can interrupt the unpowered version.",
+  "target": {
+    "tier": "competitor",
+    "minWins": 4,
+    "maxWins": 6,
+    "rationale": "The projectionist sees the frame an opponent misses. Her feints and traps reward a good read. A patient guard can deny her that opening, so an even matchup fits this chapter.",
+    "styleCheck": "Compare clean, blocked and interrupted Jump Cuts. Does she catch attacks during the protected opening of powered Jump Cut? Look for the four extra hits beyond ten."
+  }
+}

@@ -207,6 +207,42 @@
       min-width: 0;
       overflow-wrap: anywhere;
     }
+    #target {
+      margin-top: 20px;
+      border-left: 5px solid var(--blue);
+    }
+    .winScale {
+      display: grid;
+      grid-template-columns: repeat(11, 1fr);
+      text-align: center;
+      gap: 2px;
+      margin: 15px 0 8px;
+    }
+    .winScale b {
+      background: #f1f2ef;
+      padding: 9px 0;
+      border-bottom: 4px solid transparent;
+    }
+    .winScale .expected {
+      background: #fff1bc;
+      border-color: var(--yellow);
+    }
+    .winScale .actual {
+      color: white;
+      background: var(--blue);
+    }
+    #styleResults {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr));
+      gap: 12px;
+      margin: 12px 0;
+    }
+    #styleResults div {
+      background: #f3f6ff;
+      padding: 10px 14px;
+      border-radius: 4px;
+      font-size: 14px;
+    }
     .story {
       border-top: 5px solid var(--blue);
     }
@@ -491,6 +527,22 @@
       </div>
     </div>
     <div id="stats" class="stats"></div>
+    <section id="target" hidden aria-labelledby="targetHeading">
+      <small id="targetBasis"></small>
+      <h2 id="targetHeading"></h2>
+      <div class="winScale" id="winScale" aria-hidden="true"></div>
+      <small id="targetLegend"></small>
+      <p id="targetReason"></p>
+      <details>
+        <summary>Does the fighting style come through?</summary>
+        <p id="styleCheck"></p>
+        <div id="styleResults"></div>
+        <p class="muted">
+          A connection means at least one hit. Compare the replays for timing, blocks and interruptions.
+          Ten rounds against one opponent can suggest a follow-up test. They don’t grade the fighter.
+        </p>
+      </details>
+    </section>
     <div class="cards">
       <section class="story">
         <small>01 &nbsp; / &nbsp; Story</small>
@@ -602,7 +654,15 @@
     } = JSON.parse($('payload').textContent);
     const { profile: p, summary: s, story: t, rounds } = b;
     const outcomes = { win: 'Win', loss: 'Loss', draw: 'Draw' };
-    const choices = { keep: 'Keep this build', adjust: 'Try one adjustment', retest: 'Test again' };
+    const choices = {
+      keep: 'Keep this build',
+      adjust: 'Try one adjustment',
+      retest: 'Test again',
+      strengthen: 'Consider strengthening',
+      weaken: 'Consider reducing strength',
+      refine: 'Refine a technique',
+      reconsider: 'Revisit the story',
+    };
     const pad = (n) => String(n).padStart(2, '0');
     function add(parent, tag, value, cls = '') {
       const el = document.createElement(tag);
@@ -630,10 +690,36 @@
     metric(s.maxCombo + ' hits', 'Best combo');
     metric(s.comboTargetRounds + ' / ' + rounds.length, 'Rounds with ' + p.comboTarget + '+ hits');
     metric(s.specialConnections + ' / ' + s.specials, p.special + ' connects');
-    if (p.powerUp !== 'off') metric(s.powerUps, (p.powerName || 'Power-up') + ' activations');
+    if (p.powerUp !== 'off') metric(s.powerUps, (p.powerName || 'Power-up') + ' starts');
     else metric(s.blocks, 'Blocks');
     for (const key of ['role', 'scene', 'strength', 'vulnerability']) put(key, t[key]);
     put('expectation', 'Proposed matchup · ' + t.expectation);
+    if (b.strength) {
+      const { minWins, maxWins, tier, rationale, styleCheck } = t.target;
+      const { basis, result, wins, rounds: total, byOutcome } = b.strength;
+      const band = minWins === maxWins ? String(minWins) : minWins + '–' + maxWins;
+      const timing = basis === 'before-run' ? 'Set before the series' : 'Retrospective comparison';
+      $('target').hidden = false;
+      put('targetBasis', 'Story target · ' + tier + ' · ' + timing);
+      put('targetHeading', wins + ' of ' + total + ' wins · ' + result + ' target');
+      for (let i = 0; i <= total; i++) {
+        const cell = add($('winScale'), 'b', i);
+        if (i >= minWins && i <= maxWins) cell.classList.add('expected');
+        if (i === wins) cell.classList.add('actual');
+      }
+      put('targetLegend', 'Yellow · target ' + band + '   /   Blue · actual ' + wins);
+      put('targetReason', rationale);
+      put('styleCheck', styleCheck);
+      for (const g of byOutcome) {
+        const group = add($('styleResults'), 'div', '');
+        add(group, 'small', outcomes[g.outcome] + ' · ' + g.rounds + (g.rounds === 1 ? ' round' : ' rounds'));
+        const rate = (hits, attempts) => (attempts ? hits + ' / ' + attempts : 'No attempts');
+        add(group, 'p', p.special + ' connects · ' + rate(g.specialConnections, g.specials));
+        if (p.poweredStates.length)
+          add(group, 'p', 'Powered connects · ' + rate(g.poweredConnections, g.poweredMoves));
+        add(group, 'p', p.comboTarget + '+ hits · ' + g.comboRounds + ' / ' + g.rounds + ' rounds');
+      }
+    }
     put('proposal', a ? choices[a.proposal] : 'Invite a second opinion');
     put(
       'assessment',
@@ -704,7 +790,8 @@
       btn.value = r.round;
       btn.onclick = () => choose(r);
     }
-    choose(rounds[(a?.rounds[0].round || 1) - 1]);
+    const start = Number(new URLSearchParams(location.search).get('round'));
+    choose(rounds.find((r) => r.round === start) || rounds[(a?.rounds[0].round || 1) - 1]);
     const missing = Object.entries(b.observed)
       .filter(([, v]) => !v)
       .map(([k]) => k);
@@ -776,7 +863,7 @@
           p.special + ' connected on ' + s.specialConnections + ' of ' + s.specials + ' attempts.',
         power:
           (p.powerName || 'Power-up') +
-          ' activated ' +
+          ' started ' +
           s.powerUps +
           ' times.' +
           (p.poweredStates.length

@@ -31,21 +31,29 @@ def render(result, portrait=None, replays=False):
 def replay(root, media, number):
     name = f"round-{number:02d}"
     source = root / name / "fight.mkv"
-    # Some IKEMEN captures include several seconds of black during startup.
+    # Concurrent software renders can spend over 20 seconds on a black screen.
+    # Stop at the first transition. Ignore any later fades during gameplay.
     probe = subprocess.run(
-        ["ffmpeg", "-nostdin", "-i", str(source), "-t", "15", "-vf", "blackdetect=d=0.5",
+        ["ffmpeg", "-nostdin", "-threads", "1", "-t", "75", "-i", str(source),
+         "-vf", "scale=160:-2,blackdetect=d=0.5,metadata=mode=select:key=lavfi.black_end",
+         "-frames:v", "1",
          "-an", "-f", "null", "-"], stderr=subprocess.PIPE, check=True, text=True,
     )
     black = re.search(r"black_start:0 black_end:([0-9.]+)", probe.stderr)
-    start = black[1] if black and float(black[1]) < 14.9 else "0"
+    start = black[1] if black and float(black[1]) < 74.9 else "0"
     cmd = ["ffmpeg", "-nostdin", "-loglevel", "error", "-ss", start, "-i", str(source)]
     subprocess.run(cmd + ["-an", "-c:v", "copy", "-movflags", "+faststart",
                           str(media / (name + ".mp4"))], check=True)
     poster = media / (name + ".jpg")
     for offset in ("5", "0"):
-        subprocess.run(cmd + ["-ss", offset, "-frames:v", "1", str(poster)], check=True)
-        if poster.is_file():
-            break
+        frame = subprocess.run(
+            cmd + ["-ss", offset, "-frames:v", "1", "-c:v", "mjpeg", "-f", "image2pipe", "-"],
+            capture_output=True, check=offset == "0",
+        )
+        if frame.returncode == 0 and frame.stdout:
+            poster.write_bytes(frame.stdout)
+            return
+    raise ValueError(f"No replay image for {name}")
 
 
 def build(args):

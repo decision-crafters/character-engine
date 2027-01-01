@@ -9,6 +9,7 @@ import tempfile
 from .preflight import gate, prepare_kit
 from .report import snapshot, summarize, write_report
 from .runner import run_series
+from .story import validate_story
 
 
 def main():
@@ -25,6 +26,8 @@ def main():
         if name != "check":
             command.add_argument("--out", type=Path, required=True)
             command.add_argument("--record", action="store_true")
+        if name in ("smoke", "run"):
+            command.add_argument("--story", type=Path, help="Save the story card before CPU play")
         if name == "run":
             command.add_argument("--jobs", type=int, choices=range(1, 5), default=1)
     commands.add_parser("verify").add_argument("directory", type=Path)
@@ -49,6 +52,8 @@ def main():
                     output = gate(game, fighter, Path(tmp) / "checks")
                 output.update(manifest)
             else:
+                if args.story:
+                    manifest["story"] = validate_story(json.loads(args.story.read_text()), profile)
                 root = args.out.resolve()
                 if root.is_relative_to(game) or root.is_relative_to(fighter):
                     raise ValueError("Use a new output directory outside the game and fighter")
@@ -58,8 +63,11 @@ def main():
                     raise ValueError("Build changed since benchmark snapshot")
                 (root / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
                 run_series(game, fighter, root, getattr(args, "jobs", 1), args.record, smoke=smoke)
-                if snapshot(game, fighter, profile, smoke=smoke) != manifest:
-                    raise ValueError("Game or fighter changed during run")
+                after = snapshot(game, fighter, profile, smoke=smoke)
+                if args.story:
+                    after["story"] = validate_story(json.loads(args.story.read_text()), profile)
+                if after != manifest:
+                    raise ValueError("Game, fighter or story changed during run")
                 output = write_report(root, manifest)
         print(json.dumps(output, indent=2))
     except (

@@ -2,6 +2,8 @@
 
 Test one exported fighter in ten independent, single-round IKEMEN GO matches. Both CPU players use level 8, normal speed and a 99-second clock on the Training Room stage. The challenger starts on P1 for odd rounds and P2 for even rounds. Results are samples with engine-selected randomness.
 
+For a [story-driven strength target](../fighter_lab/README.md#choose-a-story-target), pass the same optional `--story path/to/card.json` to `smoke` and `run`. Each saves the card before CPU play. Compare the ten scored starts in Fighter Lab. Range comparisons never gate compatibility.
+
 ## First fight
 
 Use stock Kung Fu Man as the first opponent for each new fighter. After a static FightCheck scan, check guard, damage, throw action 820 and recovery with KFM as P1. Then use `smoke` to run one level-8 CPU check with KFM as P2. Inspect the result before starting `run`. A smoke report (`kfm-smoke/1`) never counts toward the ten-round benchmark (`kfm-benchmark/1`). The commands are independent so each can be repeated without replaying the other. No minimum win count applies. Use other roster opponents afterward or on explicit request for preview only.
