@@ -4,6 +4,8 @@ Create an editable OpenBone rig from layered PNG artwork, check a motion against
 
 **Creating a fighter?** Copy the [fighter image prompt](docs/artwork/fighter-prompt.txt) into your image tool. Add a character description or attach a reference. Review one guard pose, then prepare the separate parts below.
 
+**Fixing a hand, foot or broken pose?** [Character Repair](skills/character-repair/SKILL.md) walks through GIMP layer edits, OpenBone joint checks and a side-by-side render. See [Tavi’s seven-layer repair](skills/character-repair/tavi.md) or run `npm run repair -- --help`.
+
 **Building a boss?** [The Last Warden](src/mechanics/README.md#the-last-warden) adds a doorway step, a bell wave and a time stop to a Vesper variant, including 72 additional PNGs.
 
 **Mixing fighting styles?** [Build Arin and Vesper together](src/mechanics/README.md#mix-two-styles) for IKEMEN GO. Charge a temporary form with Arin or spend a bar on a confirmed launcher with Vesper.
