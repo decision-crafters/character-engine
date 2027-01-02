@@ -1,11 +1,15 @@
 ---
 name: character-engine
-description: Create an original fighter from a brief or reference image, guide the first guard drawing, render the included Three.js fighters, prepare transparent PNG cutouts, check artwork before rendering, build and review OpenBone rigs with weight transfer, render individual poses and animated sprite sequences, and export AnimSpec packs or playable fighting game characters, including mixed fighting styles, required reaction sprites, strict FightCheck scans, automated Kung Fu Man throws, IKEMEN GO playtests, per-fighter Kung Fu Man benchmarks, story-driven strength targets and Fighter Lab balance reviews and browser packs for Story Director.
+description: Create an original fighter from a brief or reference image, guide the first guard drawing, render the included Three.js fighters, prepare transparent PNG cutouts, check artwork before rendering, diagnose and repair malformed fighter layers and joint alignment, build and review OpenBone rigs with weight transfer, render individual poses and animated sprite sequences, and export AnimSpec packs or playable fighting game characters, including mixed fighting styles, required reaction sprites, strict FightCheck scans, automated Kung Fu Man throws, IKEMEN GO playtests, per-fighter Kung Fu Man benchmarks, story-driven strength targets and Fighter Lab balance reviews and browser packs for Story Director.
 ---
 
 # Character Engine
 
 Use a checkout with Node.js 24 and run commands from its root. Read README.md for file formats and tool requirements. Use only trusted local artwork and scripts.
+
+## Repair a fighter
+
+For a detached wrist, stretched limb, damaged sprite or misaligned export, follow [Character Repair](skills/character-repair/SKILL.md). Identify whether the defect begins in the artwork, rig, render or game. Keep the original intact, edit only the affected layers or controls and show matching frames before applying a change across clips.
 
 ## First opponent for every new fighter
 
